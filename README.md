@@ -83,7 +83,7 @@ dotnet build
 dotnet test
 ```
 
-`Build.bat` publishes a self-contained build and creates the setups with Inno Setup 6 (output in `_Setup`). The tests of the device service need an audio output device.
+`Build.bat` publishes a self-contained build and creates the setups with Inno Setup 6 (output in `_Publish`). The tests of the device service need an audio output device.
 
 ## License
 

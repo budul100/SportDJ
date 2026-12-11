@@ -59,6 +59,17 @@ public class LimitTests
     }
 
     [Fact]
+    public void AddPlayer_AtMaxColumns_PublishesUpdateButDoesNotSave()
+    {
+        var context = new ServiceContext(CreateRow(Max));
+
+        context.Service.AddPlayer(context.Grid.Cells.Last(), OrientationType.Right);
+
+        Assert.Equal(0, context.SaveCount);
+        Assert.Equal(1, context.UpdateCount);
+    }
+
+    [Fact]
     public void AddPlayer_AtMaxRows_TopAndBottomAreIgnored()
     {
         var grid = CreateColumn(Max);
@@ -143,6 +154,17 @@ public class LimitTests
     }
 
     [Fact]
+    public void AddPlayer_OversizedGrid_IsIgnored()
+    {
+        var context = new ServiceContext(CreateRow(Max + 44));
+
+        context.Service.AddPlayer(context.Grid.Cells.Last(), OrientationType.Right);
+
+        Assert.Equal(Max + 44, context.Grid.Cells.Count);
+        Assert.Equal(0, context.SaveCount);
+    }
+
+    [Fact]
     public void MaxCount_Default_Is256()
     {
         Assert.Equal(256, Max);
@@ -164,17 +186,6 @@ public class LimitTests
     }
 
     [Fact]
-    public void AddPlayer_OversizedGrid_IsIgnored()
-    {
-        var context = new ServiceContext(CreateRow(Max + 44));
-
-        context.Service.AddPlayer(context.Grid.Cells.Last(), OrientationType.Right);
-
-        Assert.Equal(Max + 44, context.Grid.Cells.Count);
-        Assert.Equal(0, context.SaveCount);
-    }
-
-    [Fact]
     public async Task RemoveCellAsync_OversizedGrid_RemovesCell()
     {
         var context = new ServiceContext(CreateRow(Max + 44));
@@ -183,17 +194,6 @@ public class LimitTests
 
         Assert.Equal(Max + 43, context.Grid.Cells.Count);
         Assert.Equal(1, context.SaveCount);
-    }
-
-    [Fact]
-    public void AddPlayer_AtMaxColumns_PublishesUpdateButDoesNotSave()
-    {
-        var context = new ServiceContext(CreateRow(Max));
-
-        context.Service.AddPlayer(context.Grid.Cells.Last(), OrientationType.Right);
-
-        Assert.Equal(0, context.SaveCount);
-        Assert.Equal(1, context.UpdateCount);
     }
 
     [Fact]

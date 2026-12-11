@@ -10,6 +10,7 @@ using SportDJ.Commons.Models.Structure;
 namespace SportDJ.Tests.StackServiceTests;
 
 public abstract class Base
+    : IDisposable
 {
     #region Public Fields
 
@@ -23,6 +24,8 @@ public abstract class Base
     private readonly Mock<IEventAggregator> eventAggregator = new();
     private readonly Mock<IStorageService<Session>> sessionService = new();
     private readonly Mock<IStorageService<Set>> settingsService = new();
+
+    private Services.TrackService.Service trackService;
 
     #endregion Private Fields
 
@@ -67,10 +70,10 @@ public abstract class Base
             .Setup(m => m.GetEvent<StackUpdatedEvent>())
             .Returns(stackUpdatedEvent.Object);
 
-        TrackUpdatedMock = new Mock<TrackUpdatedEvent>();
+        var trackUpdatedEvent = new Mock<TrackUpdatedEvent>();
         eventAggregator
             .Setup(m => m.GetEvent<TrackUpdatedEvent>())
-            .Returns(TrackUpdatedMock.Object);
+            .Returns(trackUpdatedEvent.Object);
 
         Player = new Player
         {
@@ -85,21 +88,30 @@ public abstract class Base
 
     #region Protected Properties
 
-    protected Player Player { get; }
-
     // The samples lie in the Tests folder, four levels above the output folder (bin, Debug, net10.0, project folder)
     protected static string SamplesPath { get; } = Path.GetFullPath(Path.Combine(
         AppContext.BaseDirectory, "..", "..", "..", "..", "Samples"));
 
-    protected Mock<TrackUpdatedEvent> TrackUpdatedMock { get; }
+    protected Player Player { get; }
 
     #endregion Protected Properties
+
+    #region Public Methods
+
+    public void Dispose()
+    {
+        Dispose(isDisposing: true);
+
+        GC.SuppressFinalize(this);
+    }
+
+    #endregion Public Methods
 
     #region Protected Methods
 
     protected Services.StackService.Service CreateStackService()
     {
-        var trackService = new Services.TrackService.Service(
+        trackService = new Services.TrackService.Service(
             eventAggregator: eventAggregator.Object,
             settingsService: settingsService.Object);
 
@@ -107,6 +119,15 @@ public abstract class Base
             eventAggregator: eventAggregator.Object,
             sessionService: sessionService.Object,
             trackService: trackService);
+    }
+
+    protected virtual void Dispose(bool isDisposing)
+    {
+        if (isDisposing)
+        {
+            // Stops the worker of the track service, otherwise it keeps analyzing the samples during the next tests
+            trackService?.Dispose();
+        }
     }
 
     #endregion Protected Methods

@@ -1,8 +1,6 @@
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
-using Moq;
-using SportDJ.Commons.Models.Contents;
 using Xunit;
 
 namespace SportDJ.Tests.StackServiceTests;
@@ -11,28 +9,30 @@ namespace SportDJ.Tests.StackServiceTests;
 public class InitializeTests
     : Base
 {
+    #region Private Fields
+
+    private const int PollMilliseconds = 200;
+    private const int WaitMilliseconds = 30000;
+
+    #endregion Private Fields
+
     #region Public Methods
 
     [Fact]
     public void Initialize_SampleFolder_LoadsEntriesWithAnalyzedTracks()
     {
-        var tracksHandled = 0;
-
-        TrackUpdatedMock
-            .Setup(e => e.Publish(It.IsAny<Track>()))
-            .Callback(() => tracksHandled++);
-
         var stackService = CreateStackService();
 
         stackService.Initialize(
             player: Player,
             paths: [SamplesPath]);
 
+        // The analysis runs in the background, so wait until every track is done (generous limit for slow machines)
         var stopwatch = Stopwatch.StartNew();
-        while (stopwatch.ElapsedMilliseconds < 5000)
+        while (stopwatch.ElapsedMilliseconds < WaitMilliseconds
+            && !stackService.Entries.All(e => e.Track?.Start > 0 && e.Track?.End > 0))
         {
-            if (tracksHandled >= 6) { break; }
-            Thread.Sleep(200);
+            Thread.Sleep(PollMilliseconds);
         }
 
         Assert.Equal(

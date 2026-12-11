@@ -61,6 +61,16 @@ public class AddTests
     }
 
     [Fact]
+    public void AddGrid_Right_InsertsDirectlyAfterAnchor()
+    {
+        var context = CreateTabContext(out var group);
+
+        context.Service.AddGrid(group.Grids[0], OrientationType.Right);
+
+        Assert.Equal(["Tab 1", "Tab 4", "Tab 2", "Tab 3"], TabNames(group));
+    }
+
+    [Fact]
     public void AddGrid_Right_NewTabContainsDefaultPlayer()
     {
         var context = CreateTabContext(out var group);
@@ -71,16 +81,6 @@ public class AddTests
 
         Assert.IsType<Player>(tab.Cells.Single());
         Assert.Same(group, tab.Group);
-    }
-
-    [Fact]
-    public void AddGrid_Right_InsertsDirectlyAfterAnchor()
-    {
-        var context = CreateTabContext(out var group);
-
-        context.Service.AddGrid(group.Grids[0], OrientationType.Right);
-
-        Assert.Equal(["Tab 1", "Tab 4", "Tab 2", "Tab 3"], TabNames(group));
     }
 
     [Fact]

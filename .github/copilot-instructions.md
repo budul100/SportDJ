@@ -45,14 +45,37 @@
 - Projection roundtrips must be lossless within a defined tolerance; add tests for roundtrip drift when touching projection code.
 
 ## Dependencies & Tooling
-- Code must build with Visual Studio 2022. Do not use language or SDK features that require a newer IDE unless the project file explicitly targets them.
+- Code must build with Visual Studio 2026 with the .NET 10 SDK (see global.json). Do not use language or SDK features that require a newer IDE unless the project file explicitly targets them.
 - Do not add NuGet dependencies without stating why. Prefer BCL functionality.
 - Keep warnings at zero; do not suppress analyzer warnings without a justifying comment.
+- Package versions are managed centrally in `Directory.Packages.props` (`ManagePackageVersionsCentrally`). Never put a `Version` attribute on a `PackageReference`.
+- Shared project settings (`TargetFramework` net10.0 only, `Nullable`, package metadata) live in `Directory.Build.props`, not in each csproj. Project specific extras are allowed when justified by a comment.
 
 ## Testing
-- Test framework: xUnit.
+- Test framework: xUnit v3 (`xunit.v3`) on Microsoft.Testing.Platform. The runner is configured in `global.json`.
+- Test projects use `OutputType` Exe, `IsPackable` false, `IsTestProject` true and reference only `xunit.v3` and the project under test. No `Microsoft.NET.Test.Sdk`, no VSTest adapters, no coverlet.
 - Test names follow `Method_Scenario_ExpectedResult`.
+- One test class per topic, named `<Topic>Tests`, one class per file with the same file name. Never name a test class like a BCL type (`Convert`, `Count`, `Group`) or like a namespace.
+- The test project namespace is `<Repo>Tests`. Shared test helpers go into a `Commons` folder, the shared base class is called `Base`.
 - Cover edge cases (empty input, boundaries, cycles in graphs, date/time boundaries such as DST changes and midnight crossings).
+
+## Repository Standards
+- Solution format is `.slnx`, located in the repository root. The solution folder `/Additionals/` lists `Directory.Build.props`, `Directory.Packages.props`, `global.json` and `README.md`.
+- Layout: `src/<Repo>/<Repo>.csproj` and `src/<Repo>Tests/<Repo>Tests.csproj`. Optional `samples/` (example projects) and `tools/` (CLIs, helpers) sit next to `src/`. `Directory.Build.props`, `Directory.Packages.props`, `global.json` and `README.md` live in the repository root.
+- The solution folders `/src/`, `/samples/` and `/tools/` mirror the physical folders. Project paths in the `.slnx` carry the folder prefix (e.g. `src/<Repo>/<Repo>.csproj`).
+- Projects in `samples/` never have a `PackageId` and set `IsPackable` to false. A project in `tools/` only has a `PackageId` if it is meant to be packed (e.g. a dotnet tool), because `Publish.ps1` packs every project with a `PackageId`, otherwise it sets `IsPackable` to false.
+- No type may have the same name as its namespace (CA1724). Partial classes are split into one file per topic: `Extensions.<Topic>.cs`.
+- All text files use CRLF. `.gitattributes` contains `* text=auto`.
+- These files are deployed centrally and overwritten by the next deployment: `.editorconfig`, `.github/copilot-instructions.md`, `LICENSE`, `global.json`, `Tidy.bat`, `Publish.bat`, `Publish.ps1`. Do not edit them in a repository, change them in the SolutionTemplates repository instead.
+- Release output goes to the git ignored folder `_Publish` next to the solution. Never commit it.
+
+### NuGet libraries
+- `PackageId` is `budul.<Repo>`. Required properties: `Version`, `Description`, `PackageTags` (separated by `;`), `PackageProjectUrl`, `RepositoryUrl`, `PackageReadmeFile` (README.md from the repository root, packed via `<None Include="..\..\README.md" Pack="true" PackagePath="\" />` for a project in `src/<Repo>/`) and `GenerateDocumentationFile` true.
+- `Version` is a literal `x.y.z` in the csproj or in the nearest `Directory.Build.props`. `Publish.ps1` reads it by regex and bumps the minor version, so never derive it from `AssemblyVersion` or computed values. A breaking change needs a manual major bump and a Migration section in the README.
+- README order: title, badges (NuGet, License), short description, installation (`dotnet add package`, target framework), features or usage, migration (only after a major bump), build and test, license.
+
+### Applications
+- Apps (no `PackageId`) have no package metadata, no `Publish.*` and no XML documentation requirement. All other rules apply.
 
 ## Changes & Reviews
 - When modifying existing code, show only the changed parts with enough context to locate them, unless the full file is requested.

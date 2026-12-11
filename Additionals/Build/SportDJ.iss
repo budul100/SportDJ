@@ -2,7 +2,7 @@
 ; Build the installer:      iscc /DPublishDir=<publish folder> SportDJ.iss
 ; Build the portable setup: iscc /DPublishDir=<publish folder> /DPortable SportDJ.iss
 ; The publish folder is the self-contained publish output, Build.bat passes it in.
-; The setups are written to _Setup in the solution folder.
+; The setups are written to _Publish in the solution folder.
 
 #ifndef PublishDir
   #error PublishDir is not defined, pass it with /DPublishDir=<folder> (see Build.bat)
@@ -18,7 +18,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 VersionInfoVersion={#AppVersion}
 DefaultGroupName={#AppName}
-OutputDir=..\..\_Setup
+OutputDir=..\..\_Publish
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

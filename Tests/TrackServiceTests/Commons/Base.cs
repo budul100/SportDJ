@@ -9,11 +9,14 @@ using SportDJ.Commons.Models.Settings;
 namespace SportDJ.Tests.TrackServiceTests;
 
 public abstract class Base
+    : IDisposable
 {
     #region Private Fields
 
     private readonly Mock<IEventAggregator> eventAggregator = new();
     private readonly Mock<IStorageService<Set>> settingsService = new();
+
+    private Services.TrackService.Service trackService;
 
     #endregion Private Fields
 
@@ -60,13 +63,35 @@ public abstract class Base
 
     #endregion Protected Properties
 
+    #region Public Methods
+
+    public void Dispose()
+    {
+        Dispose(isDisposing: true);
+
+        GC.SuppressFinalize(this);
+    }
+
+    #endregion Public Methods
+
     #region Protected Methods
 
     protected Services.TrackService.Service CreateTrackService()
     {
-        return new Services.TrackService.Service(
+        trackService = new Services.TrackService.Service(
             eventAggregator: eventAggregator.Object,
             settingsService: settingsService.Object);
+
+        return trackService;
+    }
+
+    protected virtual void Dispose(bool isDisposing)
+    {
+        if (isDisposing)
+        {
+            // Stops the worker of the track service, otherwise it keeps analyzing the samples during the next tests
+            trackService?.Dispose();
+        }
     }
 
     #endregion Protected Methods

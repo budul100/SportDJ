@@ -36,6 +36,8 @@ public class ReadTests
     [Fact]
     public void Read_SlowSelectNextSubscriber_DoesNotBlockAudioThread()
     {
+        WarmUp();
+
         var path = WavFileFactory.CreateSilent(TimeSpan.FromSeconds(5));
 
         try
@@ -163,6 +165,25 @@ public class ReadTests
         audioThreadId = threadId;
 
         return maxRead;
+    }
+
+    /// <summary>
+    /// Runs the read path once without a subscriber, so that the first measured read does not pay for JIT compilation.
+    /// </summary>
+    private static void WarmUp()
+    {
+        var path = WavFileFactory.CreateSilent(TimeSpan.FromSeconds(5));
+
+        try
+        {
+            using var service = CreateService(new EventAggregator(), path);
+
+            ReadOnAudioThread(service, out _);
+        }
+        finally
+        {
+            WavFileFactory.Delete(path);
+        }
     }
 
     #endregion Private Methods

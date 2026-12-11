@@ -187,18 +187,28 @@ dotnet_naming_style.pascal_case.capitalization = pascal_case
 #### Path-scoped overrides ####
 # Keep these sections at the END of the file: every key below a section
 # header belongs to that section, so anything placed after them would only
-# apply to the matching paths.
+# apply to the matching paths. Later sections win over earlier ones.
 
 # CA1305: Data formats must be culture-invariant
 [{Importers,Exporters,Converters,Models,Helpers}/**.cs]
 dotnet_diagnostic.CA1305.severity = warning
 
 # CA1305: UI code may use the current culture
-[{Views,Services,X2IVU,Tests}/**.cs]
+[{Views,Services,X2IVU}/**.cs]
 dotnet_diagnostic.CA1305.severity = suggestion
 
-# CA1707 / IDE1006: Test names like Method_Scenario_ExpectedResult use underscores on purpose
-[Tests/**.cs]
+# CA1305 for the layout with src/, samples/ and tools/: the sections above are anchored at the repository root,
+# so "**/" is needed to match e.g. src/<Repo>/Models/. Keep both variants as long as flat repositories exist.
+[**/{Importers,Exporters,Converters,Models,Helpers}/**.cs]
+dotnet_diagnostic.CA1305.severity = warning
+
+[**/{Views,Services,X2IVU}/**.cs]
+dotnet_diagnostic.CA1305.severity = suggestion
+
+# Tests: culture-sensitive APIs allowed, test names like Method_Scenario_ExpectedResult use underscores on purpose
+# Matches <Repo>Tests/ at the root (*Tests) and below any parent folder (**/*Tests)
+[{*Tests,**/*Tests}/**.cs]
+dotnet_diagnostic.CA1305.severity = suggestion
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.IDE1006.severity = none
 
