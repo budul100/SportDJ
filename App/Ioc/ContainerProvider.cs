@@ -14,13 +14,14 @@ public class ContainerProvider(ContainerRegistry registry)
 {
     #region Private Fields
 
-    private IServiceProvider serviceProvider;
+    // Set by Initialize, which the registry calls right after building the service provider
+    private IServiceProvider serviceProvider = null!;
 
     #endregion Private Fields
 
     #region Public Methods
 
-    public object GetService(Type serviceType)
+    public object? GetService(Type serviceType)
     {
         return registry.Transients.TryGetValue(serviceType, out var implementationType)
             ? ConstructionTracer.Create(

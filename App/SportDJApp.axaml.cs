@@ -32,11 +32,11 @@ public class SportDJApp
 
     private readonly Stopwatch startupWatch = new();
 
-    private IContainerProvider container;
-    private IClassicDesktopStyleApplicationLifetime desktop;
-    private FileLog fileLog;
+    private IContainerProvider? container;
+    private IClassicDesktopStyleApplicationLifetime? desktop;
+    private FileLog? fileLog;
 
-    private MainView mainWindow;
+    private MainView? mainWindow;
 
     #endregion Private Fields
 
@@ -69,21 +69,23 @@ public class SportDJApp
 
         LogStartup("XAML loaded");
 
-        container = CreateContainer();
+        var provider = CreateContainer();
+
+        container = provider;
 
         LogStartup("Container built");
 
         // Views get their view models from the container, so this has to be set before the first view is created
-        ViewModelWiring.Resolver = type => container.Resolve(type);
+        ViewModelWiring.Resolver = type => provider.Resolve(type);
 
         mainWindow = !IsSingleViewLifetime
-            ? container.Resolve<MainView>()
+            ? provider.Resolve<MainView>()
             : default; // For Linux Framebuffer or DRM: container.Resolve<MainControl>();
 
         LogStartup("MainView created");
 
-        Modules.DefinitionsModule.Module.Initialize(container);
-        Modules.SettingsModule.Module.Initialize(container);
+        Modules.DefinitionsModule.Module.Initialize(provider);
+        Modules.SettingsModule.Module.Initialize(provider);
 
         LogStartup("Modules initialized");
     }
@@ -197,6 +199,18 @@ public class SportDJApp
 
     private void InitializeApp()
     {
+        var provider = container;
+        var lifetime = desktop;
+        var window = mainWindow;
+
+        // Only the classic desktop lifetime has a main window, which is created at startup
+        if (provider == default
+            || lifetime == default
+            || window == default)
+        {
+            return;
+        }
+
         try
         {
             var commandLinePath = Environment.GetCommandLineArgs().Length > 1
@@ -207,40 +221,40 @@ public class SportDJApp
                 ? commandLinePath
                 : default;
 
-            var mainViewModel = container.Resolve<MainViewModel>();
+            var mainViewModel = provider.Resolve<MainViewModel>();
             mainViewModel.Initialize(settingsPath);
 
             LogStartup("MainViewModel initialized");
 
             // The property grid of the settings pane takes seconds to build and can only be built on the UI thread.
             // Doing it before the window appears means the window is fully usable from the first moment on.
-            container.Resolve<IPanelService>().Preload<IStorageService<Session>>();
+            provider.Resolve<IPanelService>().Preload<IStorageService<Session>>();
 
             LogStartup("Settings view preloaded");
 
-            desktop.MainWindow = mainWindow;
+            lifetime.MainWindow = window;
 
             // Without Prism nobody shows the shell, so this has to happen explicitly
-            mainWindow.Show();
+            window.Show();
 
             LogStartup("Main window shown");
 
             var assemblyName = Assembly.GetExecutingAssembly().GetName().Name;
             var iconUri = $"avares://{assemblyName}/Assets/{assemblyName}.png";
 
-            var dialogService = container.Resolve<IDialogService>();
+            var dialogService = provider.Resolve<IDialogService>();
             dialogService.Initialize(
-                window: mainWindow,
+                window: window,
                 iconUri: iconUri);
 
-            var eventAggregator = container.Resolve<IEventAggregator>();
+            var eventAggregator = provider.Resolve<IEventAggregator>();
             eventAggregator.GetEvent<AppInitializedEvent>().Publish();
         }
         catch (TaskCanceledException exception)
         {
             Log.Warning("The start of the app was cancelled.", exception);
 
-            desktop.MainWindow = default;
+            lifetime.MainWindow = default;
         }
         catch (Exception exception)
         {
@@ -287,7 +301,7 @@ public class SportDJApp
         Log.Debug($"Startup {startupWatch.ElapsedMilliseconds} ms: {phase}");
     }
 
-    private void OnStartup(object s, ControlledApplicationLifetimeStartupEventArgs e)
+    private void OnStartup(object? s, ControlledApplicationLifetimeStartupEventArgs e)
     {
         Control.GotFocusEvent.AddClassHandler<TextBox>((s, _) => s.SelectAll());
         Control.DoubleTappedEvent.AddClassHandler<TextBox>((s, _) => s.SelectAll());

@@ -37,11 +37,11 @@ public class MainViewModel
     private readonly IStorageService<Set> settingsService;
 
     private bool isDisposed;
-    private Control panelBottom;
-    private Control panelLeft;
-    private Control panelRight;
-    private Control panelTop;
-    private string title;
+    private Control? panelBottom;
+    private Control? panelLeft;
+    private Control? panelRight;
+    private Control? panelTop;
+    private string? title;
     private bool userWantsToQuit;
 
     #endregion Private Fields
@@ -70,7 +70,7 @@ public class MainViewModel
         ClosePanelLeftCommand = new DelegateCommand(() => ClosePanel(PanelType.Left));
         ClosePanelRightCommand = new DelegateCommand(() => ClosePanel(PanelType.Right));
 
-        backgroundMixer = containerProvider?.Resolve<IMixerService>(
+        backgroundMixer = containerProvider.Resolve<IMixerService>(
             name: nameof(MixerType.Base));
 
         eventAggregator?.GetEvent<OutputUpdatedEvent>().Subscribe(
@@ -133,7 +133,7 @@ public class MainViewModel
 
     public DelegateCommand<CancelEventArgs> OnClosingCommand { get; }
 
-    public Control PanelBottom
+    public Control? PanelBottom
     {
         get => panelBottom;
         private set => SetProperty(ref panelBottom, value);
@@ -163,7 +163,7 @@ public class MainViewModel
         }
     }
 
-    public Control PanelLeft
+    public Control? PanelLeft
     {
         get => panelLeft;
         private set => SetProperty(ref panelLeft, value);
@@ -193,7 +193,7 @@ public class MainViewModel
         }
     }
 
-    public Control PanelRight
+    public Control? PanelRight
     {
         get => panelRight;
         private set => SetProperty(ref panelRight, value);
@@ -223,7 +223,7 @@ public class MainViewModel
         }
     }
 
-    public Control PanelTop
+    public Control? PanelTop
     {
         get => panelTop;
         private set => SetProperty(ref panelTop, value);
@@ -253,7 +253,7 @@ public class MainViewModel
         }
     }
 
-    public string Title
+    public string? Title
     {
         get => title;
         private set => SetProperty(ref title, value);
@@ -310,7 +310,7 @@ public class MainViewModel
             obj: this);
     }
 
-    public void Initialize(string settingsPath)
+    public void Initialize(string? settingsPath)
     {
         if (string.IsNullOrWhiteSpace(settingsPath))
         {
@@ -358,19 +358,20 @@ public class MainViewModel
     private static string GetAssemblyTitle()
     {
         var assembly = Assembly.GetExecutingAssembly().GetName();
+        var assemblyVersion = assembly.Version ?? new Version();
 
         var version = new StringBuilder();
 
-        version.Append(assembly.Version.Major);
+        version.Append(assemblyVersion.Major);
 
         version.Append(Constants.SplitterVersion);
-        version.Append(assembly.Version.Minor);
+        version.Append(assemblyVersion.Minor);
 
         if (version.Length > 0
-            && assembly.Version.Build > 0)
+            && assemblyVersion.Build > 0)
         {
             version.Append(Constants.SplitterVersion);
-            version.Append(assembly.Version.Build);
+            version.Append(assemblyVersion.Build);
         }
 
         var result = $"{Texts.AppName} ({version})";
@@ -406,7 +407,8 @@ public class MainViewModel
             var mixerService = containerProvider.Resolve<IMixerService>(
                 name: mixerType.ToString());
 
-            if (mixerService?.Output?.WaveFormat != outputService.WaveFormat)
+            if (mixerService != default
+                && mixerService.Output?.WaveFormat != outputService.WaveFormat)
             {
                 mixerService.Initialize(
                     type: mixerType,
@@ -422,10 +424,10 @@ public class MainViewModel
 
     private void InitializeOutput(OutputType outputType)
     {
-        var outputService = containerProvider?.Resolve<IOutputService>(
+        var outputService = containerProvider.Resolve<IOutputService>(
             name: outputType.ToString());
 
-        outputService?.Initialize(
+        outputService.Initialize(
             type: outputType);
 
         outputServices.Add(outputService);
@@ -463,11 +465,11 @@ public class MainViewModel
 
     private void LoadSessionService()
     {
-        var sessionPath = settingsService?.GetPath(
+        var sessionPath = settingsService.GetPath(
             appName: Texts.AppName,
             fileName: Defaults.FileNameSession + Constants.SettingsExtension);
 
-        sessionService?.Load(sessionPath);
+        sessionService.Load(sessionPath);
     }
 
     private void OnClosing(CancelEventArgs eventArgs)

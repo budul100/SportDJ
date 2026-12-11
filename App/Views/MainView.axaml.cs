@@ -10,7 +10,7 @@ public partial class MainView
 {
     #region Private Fields
 
-    private readonly IEventAggregator eventAggregator;
+    private readonly IEventAggregator? eventAggregator;
 
     #endregion Private Fields
 
@@ -20,7 +20,7 @@ public partial class MainView
         : this(default)
     { }
 
-    public MainView(IEventAggregator eventAggregator)
+    public MainView(IEventAggregator? eventAggregator)
     {
         this.eventAggregator = eventAggregator;
 
@@ -43,7 +43,7 @@ public partial class MainView
         return focusedElement is TextBox or ComboBox;
     }
 
-    private void OnKeyDown(object sender, KeyEventArgs e)
+    private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (!HasTarget())
         {
@@ -56,7 +56,7 @@ public partial class MainView
         }
     }
 
-    private void OnKeyUp(object sender, KeyEventArgs e)
+    private void OnKeyUp(object? sender, KeyEventArgs e)
     {
         if (!HasTarget())
         {

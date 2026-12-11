@@ -15,7 +15,7 @@ public static class ConstructionTracer
     private const double ThresholdInMilliseconds = 10;
 
     [ThreadStatic]
-    private static Stack<long> childTicksStack;
+    private static Stack<long>? childTicksStack;
 
     #endregion Private Fields
 
@@ -23,10 +23,11 @@ public static class ConstructionTracer
 
     public static object Create(Type type, Func<object> factory)
     {
-        childTicksStack ??= new Stack<long>();
-        childTicksStack.Push(0);
+        var stack = childTicksStack ??= new Stack<long>();
 
-        var depth = childTicksStack.Count - 1;
+        stack.Push(0);
+
+        var depth = stack.Count - 1;
         var start = Stopwatch.GetTimestamp();
 
         try
@@ -36,11 +37,11 @@ public static class ConstructionTracer
         finally
         {
             var total = Stopwatch.GetElapsedTime(start);
-            var childTicks = childTicksStack.Pop();
+            var childTicks = stack.Pop();
 
-            if (childTicksStack.Count > 0)
+            if (stack.Count > 0)
             {
-                childTicksStack.Push(childTicksStack.Pop() + total.Ticks);
+                stack.Push(stack.Pop() + total.Ticks);
             }
 
             var self = total - TimeSpan.FromTicks(childTicks);
