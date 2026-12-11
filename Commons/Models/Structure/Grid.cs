@@ -19,7 +19,7 @@ public class Grid
     public int Columns { get; set; }
 
     [XmlIgnore]
-    public Group Group { get; set; }
+    public Group? Group { get; set; }
 
     /// <summary>
     /// The MIDI key of the controller in use, which selects the tab. It is taken from Keys.
@@ -28,7 +28,7 @@ public class Grid
     public Key Key { get; set; }
 
     [XmlAttribute]
-    public string KeyCode { get; set; }
+    public string? KeyCode { get; set; }
 
     // Only read, so files from the time of one key per tab still load
     [Obsolete("Use Keys instead.")]
@@ -51,7 +51,7 @@ public class Grid
     public List<ControllerKey> Keys { get; set; } = [];
 
     [XmlAttribute]
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     [XmlIgnore]
     public int Rows { get; set; }

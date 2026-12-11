@@ -12,7 +12,7 @@ public interface IKeyable
     /// </summary>
     Key Key { get; set; }
 
-    string KeyCode { get; set; }
+    string? KeyCode { get; set; }
 
     /// <summary>
     /// The MIDI keys, one per controller.

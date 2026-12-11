@@ -8,7 +8,7 @@ namespace SportDJ.Commons.Models.Records;
 /// <summary>
 /// A message of the log, with the exception as text, if there was one.
 /// </summary>
-public record LogEntry(DateTime Time, LogLevel Level, string Source, string Message, string Exception)
+public record LogEntry(DateTime Time, LogLevel Level, string Source, string Message, string? Exception)
 {
     #region Public Properties
 

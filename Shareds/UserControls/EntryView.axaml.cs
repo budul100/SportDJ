@@ -12,30 +12,30 @@ public partial class EntryView
 {
     #region Fields
 
-    public static readonly DirectProperty<EntryView, string> CounterProperty = AvaloniaProperty
-        .RegisterDirect<EntryView, string>(
+    public static readonly DirectProperty<EntryView, string?> CounterProperty = AvaloniaProperty
+        .RegisterDirect<EntryView, string?>(
             name: nameof(Counter),
             getter: o => o.counter);
 
-    public static readonly DirectProperty<EntryView, string> DurationProperty = AvaloniaProperty
-        .RegisterDirect<EntryView, string>(
+    public static readonly DirectProperty<EntryView, string?> DurationProperty = AvaloniaProperty
+        .RegisterDirect<EntryView, string?>(
             name: nameof(Duration),
             getter: o => o.duration);
 
-    public static readonly DirectProperty<EntryView, Entry> EntryProperty = AvaloniaProperty
-        .RegisterDirect<EntryView, Entry>(
+    public static readonly DirectProperty<EntryView, Entry?> EntryProperty = AvaloniaProperty
+        .RegisterDirect<EntryView, Entry?>(
             name: nameof(Entry),
             getter: o => o.entry,
             setter: (o, v) => o.Entry = v);
 
-    public static readonly DirectProperty<EntryView, IEventAggregator> EventAggregatorProperty = AvaloniaProperty
-        .RegisterDirect<EntryView, IEventAggregator>(
+    public static readonly DirectProperty<EntryView, IEventAggregator?> EventAggregatorProperty = AvaloniaProperty
+        .RegisterDirect<EntryView, IEventAggregator?>(
             name: nameof(EventAggregator),
             getter: o => o.eventAggregator,
             setter: (o, v) => o.EventAggregator = v);
 
-    public static readonly DirectProperty<EntryView, string> InfoProperty = AvaloniaProperty
-        .RegisterDirect<EntryView, string>(
+    public static readonly DirectProperty<EntryView, string?> InfoProperty = AvaloniaProperty
+        .RegisterDirect<EntryView, string?>(
             name: nameof(Info),
             getter: o => o.info);
 
@@ -48,20 +48,20 @@ public partial class EntryView
         .RegisterDirect<EntryView, bool>(
             name: nameof(IsSelected),
             getter: o => o.isSelected);
-    private string counter;
-    private string duration;
-    private Entry entry;
-    private SubscriptionToken entryUpdatedToken;
-    private IEventAggregator eventAggregator;
-    private string info;
+    private string? counter;
+    private string? duration;
+    private Entry? entry;
+    private SubscriptionToken? entryUpdatedToken;
+    private IEventAggregator? eventAggregator;
+    private string? info;
     private bool isAttached;
     private bool isPlayed;
     private bool isSelected;
 
     // The aggregator the tokens belong to, the property may already point to a new one when unsubscribing
-    private IEventAggregator subscribedAggregator;
+    private IEventAggregator? subscribedAggregator;
 
-    private SubscriptionToken trackUpdatedToken;
+    private SubscriptionToken? trackUpdatedToken;
 
     #endregion Fields
 
@@ -76,11 +76,11 @@ public partial class EntryView
 
     #region Public Properties
 
-    public string Counter => counter;
+    public string? Counter => counter;
 
-    public string Duration => duration;
+    public string? Duration => duration;
 
-    public Entry Entry
+    public Entry? Entry
     {
         get => entry;
 
@@ -99,7 +99,7 @@ public partial class EntryView
         }
     }
 
-    public IEventAggregator EventAggregator
+    public IEventAggregator? EventAggregator
     {
         get => eventAggregator;
 
@@ -115,7 +115,7 @@ public partial class EntryView
         }
     }
 
-    public string Info => info;
+    public string? Info => info;
 
     public bool IsPlayed => isPlayed;
 
@@ -151,14 +151,14 @@ public partial class EntryView
 
     #region Private Methods
 
-    private static string GetCounter(Entry entry)
+    private static string? GetCounter(Entry? entry)
     {
-        return entry?.Track?.Counter > 0
+        return entry is { Track.Counter: > 0 }
             ? $"({entry.Track.Counter})"
             : default;
     }
 
-    private static string GetDuration(Entry entry)
+    private static string? GetDuration(Entry? entry)
     {
         return entry?.Track?.Duration?
             .ToString(Constants.FormatDuration);

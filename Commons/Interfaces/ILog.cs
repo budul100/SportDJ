@@ -12,7 +12,7 @@ public interface ILog
     /// <summary>
     /// Raised for each new entry, on the thread which wrote it.
     /// </summary>
-    event EventHandler<LogEntry> Added;
+    event EventHandler<LogEntry>? Added;
 
     #endregion Public Events
 
@@ -27,7 +27,7 @@ public interface ILog
 
     #region Public Methods
 
-    void Write(LogLevel level, string source, string message, Exception exception = default);
+    void Write(LogLevel level, string source, string message, Exception? exception = default);
 
     #endregion Public Methods
 }

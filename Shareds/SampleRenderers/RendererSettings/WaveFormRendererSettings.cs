@@ -22,18 +22,18 @@ public class WaveFormRendererSettings
 
     public SKColor BackgroundColor { get; set; }
 
-    public SKBitmap BackgroundImage { get; set; }
+    public SKBitmap? BackgroundImage { get; set; }
 
     public int BottomHeight { get; set; }
 
-    public virtual SKShader BottomPeakShader { get; set; }
+    public virtual SKShader? BottomPeakShader { get; set; }
 
-    public virtual SKShader BottomSpacerShader { get; set; }
+    public virtual SKShader? BottomSpacerShader { get; set; }
 
     public bool DecibelScale { get; set; }
 
     // for display purposes only
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     public int PixelsPerPeak { get; set; }
 
@@ -41,9 +41,9 @@ public class WaveFormRendererSettings
 
     public int TopHeight { get; set; }
 
-    public virtual SKShader TopPeakShader { get; set; }
+    public virtual SKShader? TopPeakShader { get; set; }
 
-    public virtual SKShader TopSpacerShader { get; set; }
+    public virtual SKShader? TopSpacerShader { get; set; }
 
     public int Width { get; set; }
 

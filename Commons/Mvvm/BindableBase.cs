@@ -10,7 +10,7 @@ public abstract class BindableBase
 {
     #region Public Events
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     #endregion Public Events
 
@@ -21,12 +21,12 @@ public abstract class BindableBase
         PropertyChanged?.Invoke(this, args);
     }
 
-    protected void RaisePropertyChanged([CallerMemberName] string propertyName = default)
+    protected void RaisePropertyChanged([CallerMemberName] string? propertyName = default)
     {
         OnPropertyChanged(new PropertyChangedEventArgs(propertyName));
     }
 
-    protected virtual bool SetProperty<T>(ref T storage, T value, [CallerMemberName] string propertyName = default)
+    protected virtual bool SetProperty<T>(ref T storage, T value, [CallerMemberName] string? propertyName = default)
     {
         if (EqualityComparer<T>.Default.Equals(storage, value))
         {
@@ -41,7 +41,7 @@ public abstract class BindableBase
     }
 
     protected virtual bool SetProperty<T>(ref T storage, T value, Action onChanged,
-        [CallerMemberName] string propertyName = default)
+        [CallerMemberName] string? propertyName = default)
     {
         if (EqualityComparer<T>.Default.Equals(storage, value))
         {

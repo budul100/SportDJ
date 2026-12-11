@@ -16,13 +16,13 @@ public abstract class PayloadEventBase<TPayload>
 
     #region Public Methods
 
-    public override bool Contains(SubscriptionToken token)
+    public override bool Contains(SubscriptionToken? token)
     {
         return token != default
             && Volatile.Read(ref subscriptions).Any(s => s.Token.Equals(token));
     }
 
-    public override void Unsubscribe(SubscriptionToken token)
+    public override void Unsubscribe(SubscriptionToken? token)
     {
         if (token == default)
         {

@@ -20,7 +20,7 @@ public class LoopingProvider
     private readonly ISourceProvider sourceProvider;
     private readonly Track track;
 
-    private float[] allSamples;
+    private float[]? allSamples;
     private long endSample;
     private volatile bool isDisposed;
     private long startSample;
@@ -41,11 +41,11 @@ public class LoopingProvider
 
     #region Public Events
 
-    public event EventHandler LoopActivateEvent;
+    public event EventHandler? LoopActivateEvent;
 
-    public event EventHandler LoopDeactivateEvent;
+    public event EventHandler? LoopDeactivateEvent;
 
-    public event EventHandler LoopReadyEvent;
+    public event EventHandler? LoopReadyEvent;
 
     #endregion Public Events
 
@@ -81,11 +81,11 @@ public class LoopingProvider
     {
         lock (lockAnalysis)
         {
-            if (IsReady && allSamples?.Length > 0)
+            if (IsReady && allSamples is { Length: > 0 } samples)
             {
                 var currentSample = Position;
 
-                var (Start, End) = allSamples.DetectLoop(
+                var (Start, End) = samples.DetectLoop(
                     position: currentSample,
                     sampleRate: WaveFormat.SampleRate);
 
@@ -103,7 +103,7 @@ public class LoopingProvider
 
                     LoopActivateEvent?.Invoke(
                         sender: this,
-                        e: default);
+                        e: EventArgs.Empty);
                 }
             }
         }
@@ -120,7 +120,7 @@ public class LoopingProvider
 
             LoopDeactivateEvent?.Invoke(
                 sender: this,
-                e: default);
+                e: EventArgs.Empty);
         }
     }
 
@@ -209,7 +209,7 @@ public class LoopingProvider
 
     #region Private Methods
 
-    private float[] GetSamples()
+    private float[]? GetSamples()
     {
         try
         {
@@ -293,7 +293,7 @@ public class LoopingProvider
             {
                 LoopReadyEvent?.Invoke(
                     sender: this,
-                    e: default);
+                    e: EventArgs.Empty);
             }
             catch (Exception exception)
             {

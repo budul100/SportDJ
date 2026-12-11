@@ -27,7 +27,7 @@ public partial class EditableText
     #region Private Fields
 
     // Text at the moment the editing started, used to revert on Escape
-    private string textBeforeEdit;
+    private string textBeforeEdit = string.Empty;
 
     #endregion Private Fields
 

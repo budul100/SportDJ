@@ -36,12 +36,12 @@ public class DelegateCommand(Action executeMethod, Func<bool> canExecuteMethod)
 
     #region Protected Methods
 
-    protected override bool CanExecuteCore(object parameter)
+    protected override bool CanExecuteCore(object? parameter)
     {
         return CanExecute();
     }
 
-    protected override void ExecuteCore(object parameter)
+    protected override void ExecuteCore(object? parameter)
     {
         Execute();
     }

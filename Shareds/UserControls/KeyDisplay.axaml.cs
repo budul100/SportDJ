@@ -9,16 +9,16 @@ public partial class KeyDisplay
 {
     #region Public Fields
 
-    public static readonly StyledProperty<string> DescriptionProperty = AvaloniaProperty.Register<KeyDisplay, string>(
+    public static readonly StyledProperty<string?> DescriptionProperty = AvaloniaProperty.Register<KeyDisplay, string?>(
         name: nameof(Description));
 
     public static readonly StyledProperty<bool> IsNumpadProperty = AvaloniaProperty.Register<KeyDisplay, bool>(
         name: nameof(IsNumpad));
 
-    public static readonly StyledProperty<string> KeyCodeProperty = AvaloniaProperty.Register<KeyDisplay, string>(
+    public static readonly StyledProperty<string?> KeyCodeProperty = AvaloniaProperty.Register<KeyDisplay, string?>(
         name: nameof(KeyCode));
 
-    public static readonly StyledProperty<string> TextProperty = AvaloniaProperty.Register<KeyDisplay, string>(
+    public static readonly StyledProperty<string?> TextProperty = AvaloniaProperty.Register<KeyDisplay, string?>(
         name: nameof(Text));
 
     #endregion Public Fields
@@ -43,7 +43,7 @@ public partial class KeyDisplay
     /// <summary>
     /// Tooltip of the badge, empty for keys of the main block.
     /// </summary>
-    public string Description
+    public string? Description
     {
         get => GetValue(DescriptionProperty);
 
@@ -64,7 +64,7 @@ public partial class KeyDisplay
     /// <summary>
     /// Key code as it is stored (e.g. "NumPad1" or "Enter").
     /// </summary>
-    public string KeyCode
+    public string? KeyCode
     {
         get => GetValue(KeyCodeProperty);
 
@@ -76,7 +76,7 @@ public partial class KeyDisplay
     /// <summary>
     /// Text shown for the key code, without any decoration.
     /// </summary>
-    public string Text
+    public string? Text
     {
         get => GetValue(TextProperty);
 

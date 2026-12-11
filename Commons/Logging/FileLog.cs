@@ -60,7 +60,7 @@ public sealed class FileLog
 
     #region Public Events
 
-    public event EventHandler<LogEntry> Added;
+    public event EventHandler<LogEntry>? Added;
 
     #endregion Public Events
 
@@ -94,7 +94,7 @@ public sealed class FileLog
         }
     }
 
-    public void Write(LogLevel level, string source, string message, Exception exception = default)
+    public void Write(LogLevel level, string source, string message, Exception? exception = default)
     {
         var entry = new LogEntry(
             Time: DateTime.Now,
@@ -170,7 +170,8 @@ public sealed class FileLog
             {
                 try
                 {
-                    if (currentDay != entry.Time.Date)
+                    if (currentWriter == default
+                        || currentDay != entry.Time.Date)
                     {
                         currentWriter?.Dispose();
 

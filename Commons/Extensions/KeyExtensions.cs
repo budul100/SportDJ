@@ -6,7 +6,7 @@ public static class KeyExtensions
 {
     #region Public Methods
 
-    public static string GetText(this Key key)
+    public static string? GetText(this Key key)
     {
         // Unassigned keys carry channel 0 (valid channels start with 1)
         return key.Channel > 0

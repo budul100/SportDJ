@@ -1,4 +1,4 @@
-﻿using System.Xml.Serialization;
+using System.Xml.Serialization;
 
 namespace SportDJ.Commons.Models.Structure;
 
@@ -15,7 +15,7 @@ public abstract class Cell
     public virtual int Columns { get; set; }
 
     [XmlIgnore]
-    public Grid Grid { get; set; }
+    public Grid? Grid { get; set; }
 
     [XmlAttribute]
     public int Row { get; set; }

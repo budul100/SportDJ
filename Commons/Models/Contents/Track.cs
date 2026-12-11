@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Avalonia.Media.Imaging;
 
@@ -8,9 +8,9 @@ public class Track(string path, string file)
 {
     #region Public Properties
 
-    public string Artist { get; set; }
+    public string? Artist { get; set; }
 
-    public Bitmap Bitmap { get; set; }
+    public Bitmap? Bitmap { get; set; }
 
     public float? BPM { get; set; }
 
@@ -24,7 +24,7 @@ public class Track(string path, string file)
 
     public string File { get; } = file;
 
-    public string Info { get; set; }
+    public string? Info { get; set; }
 
     public bool IsRendered { get; set; }
 
@@ -40,18 +40,18 @@ public class Track(string path, string file)
 
     public long Start { get; set; }
 
-    public string Title { get; set; }
+    public string? Title { get; set; }
 
     #endregion Public Properties
 
     #region Public Operators
 
-    public static bool operator !=(Track left, Track right)
+    public static bool operator !=(Track? left, Track? right)
     {
         return !(left == right);
     }
 
-    public static bool operator ==(Track left, Track right)
+    public static bool operator ==(Track? left, Track? right)
     {
         if (left is null)
         {
@@ -65,12 +65,12 @@ public class Track(string path, string file)
 
     #region Public Methods
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         return Equals(obj as Track);
     }
 
-    public bool Equals(Track other)
+    public bool Equals(Track? other)
     {
         if (other is null)
         {

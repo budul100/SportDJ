@@ -25,12 +25,12 @@ public interface IPanelService
     /// </summary>
     void Preload<TService>();
 
-    void Register<TService>(PanelType type, Control view, Action action = default);
+    void Register<TService>(PanelType type, Control view, Action? action = default);
 
     /// <summary>
     /// Registers a view which is created on first activation, so expensive views do not delay the startup.
     /// </summary>
-    void Register<TService>(PanelType type, Func<Control> viewFactory, Action action = default);
+    void Register<TService>(PanelType type, Func<Control> viewFactory, Action? action = default);
 
     #endregion Public Methods
 }

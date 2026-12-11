@@ -9,12 +9,12 @@ public class SoundCloudBlockWaveFormSettings
 
     private readonly SKColor topSpacerStartColor;
 
-    private SKShader bottomShader;
-    private SKShader bottomSpacerShader;
+    private SKShader? bottomShader;
+    private SKShader? bottomSpacerShader;
     private int lastBottomHeight;
     private int lastTopHeight;
-    private SKShader topShader;
-    private SKShader topSpacerShader;
+    private SKShader? topShader;
+    private SKShader? topSpacerShader;
 
     #endregion Private Fields
 
@@ -36,19 +36,19 @@ public class SoundCloudBlockWaveFormSettings
 
     #region Public Properties
 
-    public override SKShader BottomPeakShader
+    public override SKShader? BottomPeakShader
     {
         get { return bottomShader; }
         set { bottomShader = value; }
     }
 
-    public override SKShader BottomSpacerShader
+    public override SKShader? BottomSpacerShader
     {
         get { return bottomSpacerShader; }
         set { bottomSpacerShader = value; }
     }
 
-    public override SKShader TopPeakShader
+    public override SKShader? TopPeakShader
     {
         get { return topShader; }
         set { topShader = value; }
@@ -56,7 +56,7 @@ public class SoundCloudBlockWaveFormSettings
 
     public SKColor TopSpacerGradientStartColor { get; set; }
 
-    public override SKShader TopSpacerShader
+    public override SKShader? TopSpacerShader
     {
         get
         {

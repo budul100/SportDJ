@@ -12,7 +12,7 @@ public class EchoProvider(ISampleProvider sourceProvider)
     private readonly Lock lockProvider = new();
 
     private TimeSpan delay;
-    private float[] delayBuffer;
+    private float[]? delayBuffer;
     private int delayBufferLength;
     private int delayBufferOffset;
     private float feedback;
@@ -77,7 +77,8 @@ public class EchoProvider(ISampleProvider sourceProvider)
                 && delayBuffer != null)
             {
                 SetEcho(
-                    buffer: buffer[..samplesRead]);
+                    buffer: buffer[..samplesRead],
+                    echoBuffer: delayBuffer);
             }
         }
 
@@ -96,16 +97,16 @@ public class EchoProvider(ISampleProvider sourceProvider)
 
     #region Private Methods
 
-    private void SetEcho(Span<float> buffer)
+    private void SetEcho(Span<float> buffer, float[] echoBuffer)
     {
         for (var sample = 0; sample < buffer.Length; sample++)
         {
             var drySample = buffer[sample];
-            var wetSample = delayBuffer[delayBufferOffset];
+            var wetSample = echoBuffer[delayBufferOffset];
 
             buffer[sample] = drySample * (1 - wetDryMix) + wetSample * wetDryMix;
 
-            delayBuffer[delayBufferOffset] = drySample + wetSample * feedback;
+            echoBuffer[delayBufferOffset] = drySample + wetSample * feedback;
 
             delayBufferOffset++;
 

@@ -39,7 +39,7 @@ public partial class FlashingPanel
 
     private const string FlashingClass = "flashing";
 
-    private Style animationStyle;
+    private Style? animationStyle;
     private TimeSpan duration = TimeSpan.FromMilliseconds(DefaultDurationMilliSecs);
     private bool isAttached;
 

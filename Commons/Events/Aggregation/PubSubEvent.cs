@@ -6,7 +6,7 @@ namespace SportDJ.Commons.Events.Aggregation;
 /// Event without payload.
 /// </summary>
 public class PubSubEvent
-    : PayloadEventBase<object>
+    : PayloadEventBase<object?>
 {
     #region Public Methods
 
@@ -23,7 +23,7 @@ public class PubSubEvent
     {
         ArgumentNullException.ThrowIfNull(action);
 
-        return AddSubscription(new EventSubscription<object>(
+        return AddSubscription(new EventSubscription<object?>(
             action: _ => action(),
             threadOption: threadOption,
             filter: default));

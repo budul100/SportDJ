@@ -14,7 +14,7 @@ public class SourceProvider
     private readonly Lock readerLock = new();
 
     private int blockAlign;
-    private AudioFileReader fileReader;
+    private AudioFileReader? fileReader;
     private bool isDisposed;
     private long length;
 
@@ -49,7 +49,8 @@ public class SourceProvider
         }
     }
 
-    public WaveFormat WaveFormat => fileReader?.WaveFormat;
+    public WaveFormat WaveFormat => fileReader?.WaveFormat
+        ?? throw new InvalidOperationException("The source provider is not initialized.");
 
     #endregion Public Properties
 

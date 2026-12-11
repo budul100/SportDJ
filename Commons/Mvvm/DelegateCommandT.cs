@@ -36,12 +36,12 @@ public class DelegateCommand<T>(Action<T> executeMethod, Func<T, bool> canExecut
 
     #region Protected Methods
 
-    protected override bool CanExecuteCore(object parameter)
+    protected override bool CanExecuteCore(object? parameter)
     {
         return CanExecute(Convert(parameter));
     }
 
-    protected override void ExecuteCore(object parameter)
+    protected override void ExecuteCore(object? parameter)
     {
         Execute(Convert(parameter));
     }
@@ -50,11 +50,12 @@ public class DelegateCommand<T>(Action<T> executeMethod, Func<T, bool> canExecut
 
     #region Private Methods
 
-    private static T Convert(object parameter)
+    private static T Convert(object? parameter)
     {
+        // A parameter of another type, or none, becomes the default of T
         return parameter is T typed
             ? typed
-            : default;
+            : default!;
     }
 
     #endregion Private Methods

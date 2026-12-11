@@ -11,7 +11,7 @@ public class ControllerKey
     #region Public Properties
 
     [XmlAttribute]
-    public string Controller { get; set; }
+    public string? Controller { get; set; }
 
     public Key Key { get; set; }
 

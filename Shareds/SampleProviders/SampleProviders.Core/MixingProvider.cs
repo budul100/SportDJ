@@ -14,7 +14,7 @@ public class MixingProvider(WaveFormat waveFormat)
     private readonly Lock lockProvider = new();
     private readonly List<ISampleProvider> sourceProviders = [];
 
-    private float[] sourceBuffer;
+    private float[]? sourceBuffer;
 
     #endregion Private Fields
 

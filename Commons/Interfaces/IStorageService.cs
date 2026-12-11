@@ -30,7 +30,7 @@ public interface IStorageService<T>
     /// </summary>
     void New(string filePath);
 
-    void Save(string filePath = default);
+    void Save(string? filePath = default);
 
     #endregion Public Methods
 }

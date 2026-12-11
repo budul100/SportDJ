@@ -29,7 +29,7 @@ public static class ViewModelWiring
     /// <summary>
     /// Creates the view model instance for a view model type, set once at application startup.
     /// </summary>
-    public static Func<Type, object> Resolver { get; set; }
+    public static Func<Type, object>? Resolver { get; set; }
 
     #endregion Public Properties
 

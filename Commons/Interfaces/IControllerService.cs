@@ -19,7 +19,7 @@ public interface IControllerService
     /// number Windows puts in front of devices of the same name. Without an opened controller it is the one
     /// which was opened last.
     /// </summary>
-    string ControllerId { get; }
+    string? ControllerId { get; }
 
     IEnumerable<Controller> Controllers { get; }
 

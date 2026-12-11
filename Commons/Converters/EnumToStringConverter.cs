@@ -9,7 +9,7 @@ public class EnumToStringConverter
 {
     #region Public Properties
 
-    public string WordSeparator { get; set; }
+    public string? WordSeparator { get; set; }
 
     #endregion Public Properties
 
@@ -24,8 +24,17 @@ public class EnumToStringConverter
 
         var valueName = Enum.GetName(value.GetType(), value);
 
-        if (string.IsNullOrEmpty(WordSeparator) || valueName == null || valueName.Length <= 1)
+        // Combinations of flags have no name
+        if (valueName == null)
+        {
+            return string.Empty;
+        }
+
+        if (string.IsNullOrEmpty(WordSeparator)
+            || valueName.Length <= 1)
+        {
             return valueName;
+        }
 
         var sb = new StringBuilder(valueName.Length * 2);
         sb.Append(valueName[0]);

@@ -26,7 +26,7 @@ public class SoundCloudOriginalSettings
 
     #region Public Properties
 
-    public override SKShader BottomPeakShader
+    public override SKShader? BottomPeakShader
     {
         get
         {
@@ -41,12 +41,12 @@ public class SoundCloudOriginalSettings
         set { base.BottomPeakShader = value; }
     }
 
-    public override SKShader BottomSpacerShader
+    public override SKShader? BottomSpacerShader
     {
         get { throw new InvalidOperationException("No spacer shader required"); }
     }
 
-    public override SKShader TopPeakShader
+    public override SKShader? TopPeakShader
     {
         get
         {

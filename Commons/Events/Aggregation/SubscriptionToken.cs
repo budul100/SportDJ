@@ -9,7 +9,7 @@ public sealed class SubscriptionToken
 
     private readonly Guid token = Guid.NewGuid();
 
-    private Action<SubscriptionToken> unsubscribeAction;
+    private Action<SubscriptionToken>? unsubscribeAction;
 
     #endregion Private Fields
 
@@ -23,13 +23,13 @@ public sealed class SubscriptionToken
         unsubscribeAction?.Invoke(this);
     }
 
-    public bool Equals(SubscriptionToken other)
+    public bool Equals(SubscriptionToken? other)
     {
         return other != default
             && token == other.token;
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         return Equals(obj as SubscriptionToken);
     }

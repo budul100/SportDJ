@@ -19,15 +19,15 @@ public class StandardWaveFormRendererSettings
 
     #region Public Properties
 
-    public override SKShader BottomPeakShader { get; set; }
+    public override SKShader? BottomPeakShader { get; set; }
 
     // not needed
-    public override SKShader BottomSpacerShader { get; set; }
+    public override SKShader? BottomSpacerShader { get; set; }
 
-    public override SKShader TopPeakShader { get; set; }
+    public override SKShader? TopPeakShader { get; set; }
 
     // not needed
-    public override SKShader TopSpacerShader { get; set; }
+    public override SKShader? TopSpacerShader { get; set; }
 
     #endregion Public Properties
 }

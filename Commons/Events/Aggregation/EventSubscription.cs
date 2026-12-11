@@ -5,7 +5,7 @@ using Avalonia.Threading;
 namespace SportDJ.Commons.Events.Aggregation;
 
 internal sealed class EventSubscription<TPayload>(Action<TPayload> action, ThreadOption threadOption,
-    Predicate<TPayload> filter)
+    Predicate<TPayload>? filter)
 {
     #region Public Properties
 

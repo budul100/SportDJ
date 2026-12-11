@@ -1,4 +1,4 @@
-﻿using System.Xml.Serialization;
+using System.Xml.Serialization;
 using SportDJ.Commons.Assets;
 using SportDJ.Commons.Enums;
 
@@ -8,7 +8,7 @@ public class Output
 {
     #region Public Properties
 
-    public string DeviceName { get; set; }
+    public string? DeviceName { get; set; }
 
     public int SampleRate { get; set; }
 

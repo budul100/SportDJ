@@ -10,11 +10,17 @@ public static class StructureExtensions
     /// Checks if the cell is still part of the grid tree, including all of its parent groups and tabs.
     /// A removed cell keeps its references, so they alone do not tell.
     /// </summary>
-    public static bool IsAttached(this Cell cell)
+    public static bool IsAttached(this Cell? cell)
     {
-        var grid = cell?.Grid;
+        if (cell is null)
+        {
+            return false;
+        }
 
-        if (grid?.Cells?.Contains(cell) != true)
+        var grid = cell.Grid;
+
+        if (grid is null
+            || grid.Cells?.Contains(cell) != true)
         {
             return false;
         }
@@ -22,18 +28,23 @@ public static class StructureExtensions
         var group = grid.Group;
 
         // The root grid has no group
-        return group == default
+        return group is null
             || (group.Grids.Contains(grid) && group.IsAttached());
     }
 
     /// <summary>
     /// Checks if the tab is still part of the grid tree, including its group and all parents of the group.
     /// </summary>
-    public static bool IsAttached(this Grid grid)
+    public static bool IsAttached(this Grid? grid)
     {
-        var group = grid?.Group;
+        if (grid is null)
+        {
+            return false;
+        }
 
-        return group != default
+        var group = grid.Group;
+
+        return group is not null
             && group.Grids.Contains(grid)
             && group.IsAttached();
     }

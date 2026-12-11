@@ -10,13 +10,13 @@ public abstract class DelegateCommandBase
     #region Private Fields
 
     // Captured on creation (UI thread), so changes raised from other threads reach the UI thread
-    private readonly SynchronizationContext synchronizationContext = SynchronizationContext.Current;
+    private readonly SynchronizationContext? synchronizationContext = SynchronizationContext.Current;
 
     #endregion Private Fields
 
     #region Public Events
 
-    public event EventHandler CanExecuteChanged;
+    public event EventHandler? CanExecuteChanged;
 
     #endregion Public Events
 
@@ -60,9 +60,9 @@ public abstract class DelegateCommandBase
 
     #region Protected Methods
 
-    protected abstract bool CanExecuteCore(object parameter);
+    protected abstract bool CanExecuteCore(object? parameter);
 
-    protected abstract void ExecuteCore(object parameter);
+    protected abstract void ExecuteCore(object? parameter);
 
     #endregion Protected Methods
 }

@@ -25,7 +25,7 @@ public class FadingProvider
     private int consecutiveSilentFrames;
     private long fadeSampleCount;
     private long fadeSamplePosition;
-    private SweepFilter sweepFilter;
+    private SweepFilter? sweepFilter;
     private float volumeCurrent;
     private float volumeFadeDiff;
     private float volumeFadeStart;
@@ -51,9 +51,9 @@ public class FadingProvider
 
     #region Public Events
 
-    public event EventHandler FadingEndedEvent;
+    public event EventHandler? FadingEndedEvent;
 
-    public event EventHandler FadingStartedEvent;
+    public event EventHandler? FadingStartedEvent;
 
     #endregion Public Events
 
@@ -200,7 +200,8 @@ public class FadingProvider
             {
                 var sample = channel + index;
 
-                if (applyFilter)
+                if (applyFilter
+                    && sweepFilter != default)
                 {
                     buffer[sample] = sweepFilter.Transform(
                         channel: channel,
@@ -252,14 +253,14 @@ public class FadingProvider
 
         FadingEndedEvent?.Invoke(
             sender: this,
-            e: default);
+            e: EventArgs.Empty);
     }
 
     private void OnFadingStarted()
     {
         FadingStartedEvent?.Invoke(
             sender: this,
-            e: default);
+            e: EventArgs.Empty);
     }
 
     #endregion Private Methods

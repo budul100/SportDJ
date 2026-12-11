@@ -66,8 +66,8 @@ public class WaveFormPainter
             var topPeakPaint = new SKPaint { Shader = settings.TopPeakShader, StrokeWidth = 1, Style = SKPaintStyle.Stroke };
             var bottomPeakPaint = new SKPaint { Shader = settings.BottomPeakShader, StrokeWidth = 1, Style = SKPaintStyle.Stroke };
             // create SKPaint objects if spacers are needed
-            SKPaint topSpacerPaint = null;
-            SKPaint bottomSpacerPaint = null;
+            SKPaint? topSpacerPaint = null;
+            SKPaint? bottomSpacerPaint = null;
             if (settings.SpacerPixels > 0)
             {
                 topSpacerPaint = new SKPaint { Shader = settings.TopSpacerShader };
@@ -89,7 +89,7 @@ public class WaveFormPainter
                     x++;
                 }
 
-                for (int n = 0; n < settings.SpacerPixels; n++)
+                for (int n = 0; n < settings.SpacerPixels && topSpacerPaint != null && bottomSpacerPaint != null; n++)
                 {
                     // spacer bars are always the lower of the
                     var max = Math.Min(currentPeak.Max, nextPeak.Max);

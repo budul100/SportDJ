@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -11,10 +11,10 @@ public interface IDialogService
 {
     #region Public Methods
 
-    Task<IStorageFolder> GetFolderAsync(string path = default,
+    Task<IStorageFolder> GetFolderAsync(string? path = default,
         Environment.SpecialFolder? alternative = Environment.SpecialFolder.UserProfile);
 
-    Task<IStorageFolder> GetFolderAsync(IEnumerable<string> paths = default,
+    Task<IStorageFolder> GetFolderAsync(IEnumerable<string>? paths = default,
         Environment.SpecialFolder? alternative = Environment.SpecialFolder.UserProfile);
 
     Task<ButtonResult> GetMessageBoxResultAsync(string contentMessage, string contentTitle,
@@ -22,18 +22,18 @@ public interface IDialogService
         ClickEnum escDefaultButton = ClickEnum.No, Icon icon = Icon.Question, bool showInCenter = true,
         WindowStartupLocation windowStartupLocation = WindowStartupLocation.CenterOwner);
 
-    void Initialize(Window window, string iconUri = default);
+    void Initialize(Window window, string? iconUri = default);
 
     Task<IEnumerable<IStorageFile>> OpenFilePickerAsync(string title,
-        IReadOnlyList<FilePickerFileType> fileTypeFilter = default, bool allowMultiple = false,
-        IStorageFolder startLocation = default);
+        IReadOnlyList<FilePickerFileType>? fileTypeFilter = default, bool allowMultiple = false,
+        IStorageFolder? startLocation = default);
 
     Task<IEnumerable<IStorageFolder>> OpenFolderPickerAsync(string title, bool allowMultiple = false,
-        IStorageFolder startLocation = default);
+        IStorageFolder? startLocation = default);
 
-    Task<IStorageFile> SaveFilePickerAsync(string title, string defaultExtension = default,
-        IReadOnlyList<FilePickerFileType> fileTypeChoices = default, bool showOverwritePrompt = default,
-        string suggestedFileName = default, IStorageFolder suggestedStartLocation = default);
+    Task<IStorageFile> SaveFilePickerAsync(string title, string? defaultExtension = default,
+        IReadOnlyList<FilePickerFileType>? fileTypeChoices = default, bool showOverwritePrompt = default,
+        string? suggestedFileName = default, IStorageFolder? suggestedStartLocation = default);
 
     Task ShowMessageBoxAsync(string contentMessage, string contentTitle, Icon icon = Icon.Question,
         bool showInCenter = true, WindowStartupLocation windowStartupLocation = WindowStartupLocation.CenterOwner);

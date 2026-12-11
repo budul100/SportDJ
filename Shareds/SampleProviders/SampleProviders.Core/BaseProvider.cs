@@ -14,7 +14,7 @@ public abstract class BaseProvider
 
     #region Protected Constructors
 
-    protected BaseProvider(WaveFormat waveFormat)
+    protected BaseProvider(WaveFormat? waveFormat)
     {
         WaveFormat = waveFormat
             ?? throw new ArgumentNullException(nameof(waveFormat));

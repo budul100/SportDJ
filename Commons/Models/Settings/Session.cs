@@ -10,9 +10,9 @@ public class Session
     /// <summary>
     /// The identity of the controller which was opened last, so its keys stay visible without the device.
     /// </summary>
-    public string ControllerId { get; set; }
+    public string? ControllerId { get; set; }
 
-    public string ControllerName { get; set; }
+    public string? ControllerName { get; set; }
 
     public int Height { get; set; } = Defaults.AppHeight;
 
@@ -28,7 +28,7 @@ public class Session
 
     public List<Position> Positions { get; set; } = [];
 
-    public string SettingsPath { get; set; }
+    public string? SettingsPath { get; set; }
 
     public int Width { get; set; } = Defaults.AppWidth;
 

@@ -16,9 +16,9 @@ public static class StringExtensions
     /// Returns the text of a key code without any decoration, e.g. "1" for "NumPad1".
     /// Whether the key belongs to the numeric keypad is told by <see cref="IsNumpad"/>.
     /// </summary>
-    public static string GetKey(this string keyCode)
+    public static string? GetKey(this string? keyCode)
     {
-        var result = default(string);
+        string? result = default;
 
         if (!string.IsNullOrWhiteSpace(keyCode))
         {
@@ -30,7 +30,7 @@ public static class StringExtensions
         return result;
     }
 
-    public static bool IsNumpad(this string keyCode)
+    public static bool IsNumpad(this string? keyCode)
     {
         return !string.IsNullOrWhiteSpace(keyCode)
             && keyCode.Length > PrefixNumpad.Length

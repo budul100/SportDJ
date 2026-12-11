@@ -20,7 +20,7 @@ public class PubSubEvent<TPayload>
     /// </param>
     public virtual SubscriptionToken Subscribe(Action<TPayload> action,
         ThreadOption threadOption = ThreadOption.PublisherThread, bool keepSubscriberReferenceAlive = false,
-        Predicate<TPayload> filter = default)
+        Predicate<TPayload>? filter = default)
     {
         ArgumentNullException.ThrowIfNull(action);
 

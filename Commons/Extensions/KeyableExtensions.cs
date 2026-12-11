@@ -13,7 +13,7 @@ public static class KeyableExtensions
     /// were stored per controller is taken over by the first controller which asks for it.
     /// Returns true if the stored assignments changed, so the settings have to be saved.
     /// </summary>
-    public static bool LoadKey(this IKeyable keyable, string controllerId)
+    public static bool LoadKey(this IKeyable keyable, string? controllerId)
     {
         var result = false;
         var key = default(Key);
@@ -48,7 +48,7 @@ public static class KeyableExtensions
     /// <summary>
     /// Sets the key and stores it as the assignment of the controller. No key removes the assignment.
     /// </summary>
-    public static void StoreKey(this IKeyable keyable, string controllerId, Key key)
+    public static void StoreKey(this IKeyable keyable, string? controllerId, Key key)
     {
         keyable.Key = key;
 

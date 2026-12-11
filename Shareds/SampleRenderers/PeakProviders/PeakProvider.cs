@@ -1,4 +1,4 @@
-﻿using NAudio.Wave;
+using NAudio.Wave;
 
 namespace NAudio.WaveFormRenderer.PeakProviders;
 
@@ -7,9 +7,10 @@ public abstract class PeakProvider
 {
     #region Protected Properties
 
-    protected ISampleProvider Provider { get; private set; }
+    // Set by Init, before the first peak is read
+    protected ISampleProvider Provider { get; private set; } = null!;
 
-    protected float[] ReadBuffer { get; private set; }
+    protected float[] ReadBuffer { get; private set; } = [];
 
     protected int SamplesPerPeak { get; private set; }
 

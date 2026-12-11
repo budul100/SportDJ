@@ -45,13 +45,13 @@ public class PlayingProvider
 
     #region Public Events
 
-    public event EventHandler CueExceededEvent;
+    public event EventHandler? CueExceededEvent;
 
-    public event EventHandler SignalEndedEvent;
+    public event EventHandler? SignalEndedEvent;
 
-    public event EventHandler SignalPausedEvent;
+    public event EventHandler? SignalPausedEvent;
 
-    public event EventHandler SignalUpdatedEvent;
+    public event EventHandler? SignalUpdatedEvent;
 
     #endregion Public Events
 
@@ -112,13 +112,13 @@ public class PlayingProvider
                 {
                     SignalUpdatedEvent?.Invoke(
                         sender: this,
-                        e: default);
+                        e: EventArgs.Empty);
 
                     publishedPause = true;
 
                     SignalPausedEvent?.Invoke(
                         sender: this,
-                        e: default);
+                        e: EventArgs.Empty);
                 }
 
                 lock (lockProvider)
@@ -155,7 +155,7 @@ public class PlayingProvider
 
                     CueExceededEvent?.Invoke(
                         sender: this,
-                        e: default);
+                        e: EventArgs.Empty);
                 }
 
                 if (position >= sampleEnd
@@ -170,7 +170,7 @@ public class PlayingProvider
 
                 SignalUpdatedEvent?.Invoke(
                     sender: this,
-                    e: default);
+                    e: EventArgs.Empty);
             }
 
             if (PlayType == PlayType.Ended)
@@ -226,7 +226,7 @@ public class PlayingProvider
 
             SignalEndedEvent?.Invoke(
                 sender: this,
-                e: default);
+                e: EventArgs.Empty);
         }
     }
 

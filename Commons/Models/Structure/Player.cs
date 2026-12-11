@@ -41,7 +41,7 @@ public class Player
     public Key Key { get; set; }
 
     [XmlAttribute]
-    public string KeyCode { get; set; }
+    public string? KeyCode { get; set; }
 
     // Only read, so files from the time of one key per player still load
     [Obsolete("Use Keys instead.")]
@@ -64,14 +64,14 @@ public class Player
     public List<ControllerKey> Keys { get; set; } = [];
 
     [XmlAttribute]
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     [XmlArray(Order = 2)]
     [XmlArrayItem(ElementName = "Path")]
     public List<string> Paths { get; set; } = [];
 
     [XmlIgnore]
-    public IPlayerService PlayerService { get; set; }
+    public IPlayerService? PlayerService { get; set; }
 
     [XmlAttribute]
     public bool ResetPosition { get; set; }
@@ -80,7 +80,7 @@ public class Player
     public override int Rows => 1;
 
     [XmlIgnore]
-    public IStackService StackService { get; set; }
+    public IStackService? StackService { get; set; }
 
     #endregion Public Properties
 

@@ -7,9 +7,9 @@ public abstract class EventBase
 {
     #region Public Methods
 
-    public abstract bool Contains(SubscriptionToken token);
+    public abstract bool Contains(SubscriptionToken? token);
 
-    public abstract void Unsubscribe(SubscriptionToken token);
+    public abstract void Unsubscribe(SubscriptionToken? token);
 
     #endregion Public Methods
 }
