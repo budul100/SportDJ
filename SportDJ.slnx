@@ -1,0 +1,52 @@
+<Solution>
+  <Folder Name="/Modules/">
+    <Project Path="Modules/ControllerModule/ControllerModule.csproj" />
+    <Project Path="Modules/DefinitionsModule/DefinitionsModule.csproj" />
+    <Project Path="Modules/DisplayModule/DisplayModule.csproj" />
+    <Project Path="Modules/GridModule/GridModule.csproj" />
+    <Project Path="Modules/SearchModule/SearchModule.csproj" />
+    <Project Path="Modules/SettingsModule/SettingsModule.csproj" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="Services/ControllerService/ControllerService.csproj" />
+    <Project Path="Services/DeviceService.Windows/DeviceService.Windows.csproj" />
+    <Project Path="Services/DialogService/DialogService.csproj" />
+    <Project Path="Services/DispatcherService/DispatcherService.csproj" />
+    <Project Path="Services/GridService/GridService.csproj" />
+    <Project Path="Services/KeyboardService/KeyboardService.csproj" />
+    <Project Path="Services/MixerService/MixerService.csproj" />
+    <Project Path="Services/MonitorService.Mixxx/MonitorService.Mixxx.csproj" />
+    <Project Path="Services/MonitorService.Windows/MonitorService.Windows.csproj" />
+    <Project Path="Services/OutputService/OutputService.csproj" />
+    <Project Path="Services/PanelService/PanelService.csproj" />
+    <Project Path="Services/PlayerService/PlayerService.csproj" />
+    <Project Path="Services/SignalService.Windows/SignalService.Windows.csproj" />
+    <Project Path="Services/StackService/StackService.csproj" />
+    <Project Path="Services/StorageService/StorageService.csproj" />
+    <Project Path="Services/TrackService/TrackService.csproj" />
+  </Folder>
+  <Folder Name="/Shareds/">
+    <Project Path="Shareds/SampleRenderers/SampleRenderers.csproj" />
+    <Project Path="Shareds/UserControls/UserControls.csproj" />
+    <Project Path="Shareds/ViewModelLocator/ViewModelLocator.csproj" />
+  </Folder>
+  <Folder Name="/Shareds/SampleProviders/">
+    <Project Path="Shareds/SampleProviders/SampleProviders.Abstractions/SampleProviders.Abstractions.csproj" />
+    <Project Path="Shareds/SampleProviders/SampleProviders.Core/SampleProviders.Core.csproj" />
+    <Project Path="Shareds/SampleProviders/SampleProviders.Windows/SampleProviders.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/ControllerServiceTests/ControllerServiceTests.csproj" />
+    <Project Path="Tests/DeviceServiceTests/DeviceServiceTests.csproj" />
+    <Project Path="Tests/GridServiceTests/GridServiceTests.csproj" />
+    <Project Path="Tests/SampleProvidersTests/SampleProvidersTests.csproj" />
+    <Project Path="Tests/SignalServiceTests/SignalServiceTests.csproj" />
+    <Project Path="Tests/StackServiceTests/StackServiceTests.csproj" />
+    <Project Path="Tests/TrackServiceTests/TrackServiceTests.csproj" />
+  </Folder>
+  <Folder Name="/_Projects/">
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Project Path="App/App.csproj" />
+  <Project Path="Commons/Commons.csproj" />
+</Solution>
