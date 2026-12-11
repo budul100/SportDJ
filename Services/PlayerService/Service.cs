@@ -873,7 +873,7 @@ public class Service
 
         var remaining = signalService?.Track == stackService.Track
             ? signalService?.Remaining
-            : stackService?.Track?.Duration;
+            : stackService.Track?.Duration;
 
         if (remaining?.Ticks > 0)
         {

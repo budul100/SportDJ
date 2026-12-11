@@ -22,8 +22,8 @@ public class Service(IEventAggregator eventAggregator)
 
     private readonly int baseProcessId = Environment.ProcessId;
 
-    private CancellationTokenSource cancellationTokenSource;
-    private Device device;
+    private CancellationTokenSource? cancellationTokenSource;
+    private Device? device;
     private bool isDisposed;
     private bool isToMute;
     private float volumeTarget;
@@ -36,7 +36,7 @@ public class Service(IEventAggregator eventAggregator)
 
     public bool IsReady => device != default;
 
-    public IEnumerable<MonitorSession> Sessions { get; private set; }
+    public IEnumerable<MonitorSession>? Sessions { get; private set; }
 
     public VolumeType Type { get; private set; }
 
@@ -65,7 +65,7 @@ public class Service(IEventAggregator eventAggregator)
             obj: this);
     }
 
-    public void Initialize(Device device)
+    public void Initialize(Device? device)
     {
         ResetVolume();
 
@@ -328,7 +328,7 @@ public class Service(IEventAggregator eventAggregator)
             Type = VolumeType.Raise;
 
             RaiseVolume(
-                sessions: Sessions,
+                sessions: Sessions ?? [],
                 fadeStep: 1F,
                 cancellationToken: default);
 

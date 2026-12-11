@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NAudio.Wave;
 using SportDJ.Commons.Enums;
 using SportDJ.Commons.Models.Contents;
@@ -30,7 +30,7 @@ public interface ISignalService
 
     TimeSpan? LoopStart { get; }
 
-    ISampleProvider Output { get; }
+    ISampleProvider? Output { get; }
 
     double? Progress { get; }
 
@@ -38,7 +38,7 @@ public interface ISignalService
 
     StateType State { get; }
 
-    Track Track { get; }
+    Track? Track { get; }
 
     #endregion Public Properties
 

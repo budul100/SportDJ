@@ -33,14 +33,14 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
     private readonly CancellationTokenSource cancellationTokenSource = new();
     private readonly long updatesInTicks = Constants.UpdatesInMilliSec * 10000;
 
-    private Task eventLoop;
-    private FadingProvider fadingProvider;
+    private Task? eventLoop;
+    private FadingProvider? fadingProvider;
     private volatile bool isDisposed;
     private volatile bool isOverNextThreshold;
     private long lastPosition = 0;
-    private LoopingProvider loopingProvider;
+    private LoopingProvider? loopingProvider;
     private TimeSpan? nextThresholdOnPlay;
-    private PlayingProvider playingProvider;
+    private PlayingProvider? playingProvider;
     private TimeSpan? selectNextOnPlayDuration;
     private volatile StateType state;
 
@@ -69,7 +69,7 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
 
     public TimeSpan? LoopStart => loopingProvider?.Start;
 
-    public ISampleProvider Output => fadingProvider;
+    public ISampleProvider? Output => fadingProvider;
 
     public double? Progress => Duration?.Ticks > 0
         ? (Current?.Ticks ?? 0) / (double)Duration.Value.Ticks
@@ -83,7 +83,7 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
         private set => state = value;
     }
 
-    public Track Track { get; private set; }
+    public Track? Track { get; private set; }
 
     #endregion Public Properties
 
@@ -194,6 +194,7 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
     public void Pause(bool useFilterEffect = false)
     {
         if (playingProvider != default
+            && fadingProvider != default
             && (State == StateType.Play || State == StateType.Stop))
         {
             var fadeMilliSeconds = useFilterEffect
@@ -209,6 +210,7 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
     public void Start()
     {
         if (playingProvider != default
+            && fadingProvider != default
             && (State == StateType.None || State == StateType.Pause))
         {
             var fadeMilliSeconds = State == StateType.Pause
@@ -285,7 +287,10 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
             return;
         }
 
-        trackService?.Stop(Track);
+        if (Track != default)
+        {
+            trackService?.Stop(Track);
+        }
 
         State = StateType.Stop;
 
@@ -311,7 +316,10 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
             return;
         }
 
-        trackService?.Stop(Track);
+        if (Track != default)
+        {
+            trackService?.Stop(Track);
+        }
 
         eventAggregator.GetEvent<SignalStoppedEvent>().Publish(this);
 
@@ -336,21 +344,28 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
         }
     }
 
-    private void OnCueExceeded(object sender, EventArgs e)
+    private void OnCueExceeded(object? sender, EventArgs e)
     {
         Enqueue(HandleCueExceeded);
     }
 
-    private void OnFadingEnded(object sender, EventArgs e)
+    private void OnFadingEnded(object? sender, EventArgs e)
     {
         if (fadingProvider?.IsSilent == true)
         {
-            playingProvider.Pause();
+            playingProvider?.Pause();
         }
     }
 
-    private void OnFadingStarted(object sender, EventArgs e)
+    private void OnFadingStarted(object? sender, EventArgs e)
     {
+        // Without providers or a track the signal is already disposed
+        if (fadingProvider == default
+            || Track == default)
+        {
+            return;
+        }
+
         if (fadingProvider.FadeType == FadeType.Reduce)
         {
             if (State != StateType.Stop)
@@ -372,36 +387,36 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
         }
     }
 
-    private void OnLoopActivated(object sender, EventArgs e)
+    private void OnLoopActivated(object? sender, EventArgs e)
     {
         eventAggregator.GetEvent<LoopActivatedEvent>().Publish(this);
     }
 
-    private void OnLoopDeactivated(object sender, EventArgs e)
+    private void OnLoopDeactivated(object? sender, EventArgs e)
     {
         eventAggregator.GetEvent<LoopDeactivatedEvent>().Publish(this);
     }
 
-    private void OnLoopReady(object sender, EventArgs e)
+    private void OnLoopReady(object? sender, EventArgs e)
     {
         eventAggregator.GetEvent<LoopReadyEvent>().Publish(this);
     }
 
-    private void OnSignalEnded(object sender, EventArgs e)
+    private void OnSignalEnded(object? sender, EventArgs e)
     {
         Enqueue(HandleSignalEnded);
     }
 
-    private void OnSignalPaused(object sender, EventArgs e)
+    private void OnSignalPaused(object? sender, EventArgs e)
     {
         Enqueue(HandleSignalPaused);
     }
 
-    private void OnSignalUpdated(object sender, EventArgs e)
+    private void OnSignalUpdated(object? sender, EventArgs e)
     {
-        if (Current.HasValue)
+        if (Current is { } current)
         {
-            if (Current.Value.Ticks - lastPosition > updatesInTicks)
+            if (current.Ticks - lastPosition > updatesInTicks)
             {
                 eventAggregator.GetEvent<SignalUpdatedEvent>().Publish(this);
 
@@ -409,7 +424,8 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
                     && nextThresholdOnPlay.HasValue)
                 {
                     isOverNextThreshold = Current?.Ticks > nextThresholdOnPlay.Value.Ticks
-                        || Remaining?.Ticks < selectNextOnPlayDuration.Value.Ticks;
+                        || (selectNextOnPlayDuration.HasValue
+                            && Remaining?.Ticks < selectNextOnPlayDuration.Value.Ticks);
 
                     if (isOverNextThreshold)
                     {
@@ -419,7 +435,7 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Set> sett
                 }
             }
 
-            lastPosition = Current.Value.Ticks;
+            lastPosition = current.Ticks;
         }
     }
 

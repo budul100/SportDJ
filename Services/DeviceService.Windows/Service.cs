@@ -25,13 +25,13 @@ public class Service(IEventAggregator eventAggregator)
     private static readonly int[] SampleRatesAsio = [44100, 48000, 96000, 88200, 192000, 176400, 32000];
 
     private bool isDisposed;
-    private IWavePlayer player;
+    private IWavePlayer? player;
 
     #endregion Private Fields
 
     #region Public Properties
 
-    public Device Device { get; private set; }
+    public Device? Device { get; private set; }
 
     public IEnumerable<Device> Devices { get; private set; } = [];
 
@@ -50,7 +50,7 @@ public class Service(IEventAggregator eventAggregator)
         }
     }
 
-    public WaveFormat WaveFormat { get; private set; }
+    public WaveFormat? WaveFormat { get; private set; }
 
     #endregion Public Properties
 
@@ -138,7 +138,7 @@ public class Service(IEventAggregator eventAggregator)
 
     public void Play() => player?.Play();
 
-    public void Set(string name, int sampleRate, bool takeDefaultIfMissing = false)
+    public void Set(string? name, int sampleRate, bool takeDefaultIfMissing = false)
     {
         var device = default(Device);
 
@@ -196,7 +196,7 @@ public class Service(IEventAggregator eventAggregator)
 
     #region Private Methods
 
-    private static void DisposePlayer(IWavePlayer wavePlayer)
+    private static void DisposePlayer(IWavePlayer? wavePlayer)
     {
         try
         {
@@ -209,9 +209,9 @@ public class Service(IEventAggregator eventAggregator)
         }
     }
 
-    private static T ExecuteOnSTAThread<T>(Func<T> function)
+    private static T? ExecuteOnSTAThread<T>(Func<T> function)
     {
-        T result = default;
+        T? result = default;
 
         var staThread = new Thread(() =>
         {
@@ -368,7 +368,7 @@ public class Service(IEventAggregator eventAggregator)
         }
     }
 
-    private void OnPlaybackStopped(object sender, StoppedEventArgs e)
+    private void OnPlaybackStopped(object? sender, StoppedEventArgs e)
     {
         if (e.Exception != default)
         {
@@ -382,7 +382,7 @@ public class Service(IEventAggregator eventAggregator)
         eventAggregator.GetEvent<DeviceStoppedEvent>().Publish();
     }
 
-    private void SetDevice(Device device, int sampleRate, bool takeDefaultIfMissing)
+    private void SetDevice(Device? device, int sampleRate, bool takeDefaultIfMissing)
     {
         Device = device;
 

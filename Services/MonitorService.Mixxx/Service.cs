@@ -20,7 +20,7 @@ public class Service
 
     private readonly IEventAggregator eventAggregator;
 
-    private CancellationTokenSource cancellationTokenSource;
+    private CancellationTokenSource? cancellationTokenSource;
     private bool isDisposed;
     private int? midiIndex;
 
@@ -151,7 +151,8 @@ public class Service
     // A task instead of async void, so exceptions cannot crash the application
     private async Task MuteMixxx(int? milliSeconds, CancellationToken cancellationToken)
     {
-        if (IsReady)
+        if (IsReady
+            && midiIndex.HasValue)
         {
             try
             {
