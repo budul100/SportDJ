@@ -29,11 +29,14 @@ public class Service
 
     private const int InitialUpdateWaitSeconds = 15;
 
+    private static readonly System.Text.RegularExpressions.Regex duplicatePrefix = new(@"^\d+- ");
+
     private readonly IEventAggregator eventAggregator;
     private readonly Task initialUpdate;
     private readonly ConcurrentDictionary<Key, (StrokeType Type, Action Action)> keyStrokes = [];
     private readonly IStorageService<Session> sessionService;
 
+    private string activeControllerId;
     private IReadOnlyDictionary<PlayerColorType, int> colors = new Dictionary<PlayerColorType, int>();
 
     private IEnumerable<Controller> controllers = [];
@@ -71,6 +74,9 @@ public class Service
     #region Public Properties
 
     public Controller Controller { get; private set; }
+
+    public string ControllerId => activeControllerId
+        ?? sessionService?.Contents?.ControllerId;
 
     public IEnumerable<Controller> Controllers
     {
@@ -195,9 +201,17 @@ public class Service
         {
             CloseController();
 
+            // The registrations belong to the keys of the previous controller, the owners register anew on the event
+            keyStrokes.Clear();
+
             SetController(controller);
 
             sessionService.Contents.ControllerName = controller?.Name;
+
+            if (activeControllerId != default)
+            {
+                sessionService.Contents.ControllerId = activeControllerId;
+            }
 
             sessionService.Save();
         }
@@ -240,6 +254,13 @@ public class Service
     #endregion Protected Methods
 
     #region Private Methods
+
+    // Windows numbers devices of the same name ("2- Name"), which must not change the identity in the settings
+    private static string GetControllerId(Controller controller, Profile profile)
+    {
+        return profile?.Name
+            ?? duplicatePrefix.Replace(controller.Name, string.Empty);
+    }
 
     private static IEnumerable<Controller> GetControllers()
     {
@@ -336,6 +357,7 @@ public class Service
         }
         finally
         {
+            activeControllerId = default;
             colors = new Dictionary<PlayerColorType, int>();
             sysExInit = default;
             sysExFinal = default;
@@ -468,6 +490,8 @@ public class Service
                 }
 
                 Controller = controller;
+
+                activeControllerId = GetControllerId(controller, profile);
             }
             catch (Exception exception)
             {

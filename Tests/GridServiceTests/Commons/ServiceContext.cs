@@ -17,9 +17,11 @@ internal sealed class ServiceContext
 {
     #region Private Fields
 
+    private readonly EventAggregator eventAggregator = new();
     private readonly SettingsLoadedEvent<Set> loadedEvent;
     private readonly Mock<IStorageService<Set>> storage = new();
 
+    private string controllerId;
     private int saveCountAtLoad;
     private int updateCount;
     private int updateCountAtLoad;
@@ -28,7 +30,7 @@ internal sealed class ServiceContext
 
     #region Public Constructors
 
-    public ServiceContext(Grid grid, ButtonResult dialogResult = ButtonResult.Yes)
+    public ServiceContext(Grid grid, ButtonResult dialogResult = ButtonResult.Yes, string controllerId = default)
     {
         Set = new Set { Grid = grid };
 
@@ -36,9 +38,9 @@ internal sealed class ServiceContext
             .Setup(m => m.Contents)
             .Returns(Set);
 
-        // A real aggregator, so that every event the service publishes (added, moved, updated, ...) is available
-        var eventAggregator = new EventAggregator();
+        this.controllerId = controllerId;
 
+        // A real aggregator, so that every event the service publishes (added, moved, updated, ...) is available
         loadedEvent = eventAggregator.GetEvent<SettingsLoadedEvent<Set>>();
 
         eventAggregator.GetEvent<GridUpdatedEvent>().Subscribe(
@@ -51,6 +53,10 @@ internal sealed class ServiceContext
         var keyListenService = new Mock<IKeyboardService>();
         var dispatcherService = new Mock<IDispatcherService>();
         var controllerService = new Mock<IControllerService>();
+
+        controllerService
+            .Setup(m => m.ControllerId)
+            .Returns(() => this.controllerId);
 
         Service = new Services.GridService.Service(
             eventAggregator: eventAggregator,
@@ -89,6 +95,14 @@ internal sealed class ServiceContext
 
         saveCountAtLoad = storage.Invocations.Count(i => i.Method.Name == "Save");
         updateCountAtLoad = updateCount;
+    }
+
+    // Another controller is opened, which the tabs have to follow
+    public void SwitchController(string controllerId)
+    {
+        this.controllerId = controllerId;
+
+        eventAggregator.GetEvent<ControllerUpdatedEvent>().Publish();
     }
 
     #endregion Public Methods

@@ -36,16 +36,37 @@ public class Player
     [XmlAttribute]
     public bool IsOverlay { get; set; }
 
-    [XmlElement(Order = 0)]
+    // The key of the controller in use, taken from Keys
+    [XmlIgnore]
     public Key Key { get; set; }
 
     [XmlAttribute]
     public string KeyCode { get; set; }
 
+    // Only read, so files from the time of one key per player still load
+    [Obsolete("Use Keys instead.")]
+    [XmlElement(ElementName = "Key", Order = 0)]
+    public Key KeyLegacy
+    {
+        get => default;
+        set
+        {
+            if (value != default)
+            {
+                Keys.Add(new ControllerKey { Key = value });
+            }
+        }
+    }
+
+    // Stored per controller, so a changed controller finds its own keys again
+    [XmlArray(Order = 1)]
+    [XmlArrayItem(ElementName = "Assignment")]
+    public List<ControllerKey> Keys { get; set; } = [];
+
     [XmlAttribute]
     public string Name { get; set; }
 
-    [XmlArray(Order = 1)]
+    [XmlArray(Order = 2)]
     [XmlArrayItem(ElementName = "Path")]
     public List<string> Paths { get; set; } = [];
 
@@ -67,6 +88,12 @@ public class Player
 
     [SuppressMessage("Performance", "CA1822", Justification = "XmlSerializer convention.")]
     public bool ShouldSerializeIsForeground() => false;
+
+    [SuppressMessage("Performance", "CA1822", Justification = "XmlSerializer convention.")]
+    public bool ShouldSerializeKeyLegacy() => false;
+
+    // Players without a MIDI key do not write an empty list
+    public bool ShouldSerializeKeys() => Keys?.Count > 0;
 
     #endregion Public Methods
 }

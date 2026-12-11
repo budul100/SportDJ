@@ -7,6 +7,7 @@ using SportDJ.Commons.Assets;
 using SportDJ.Commons.Enums;
 using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
+using SportDJ.Commons.Extensions;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Models.Records;
 using SportDJ.Commons.Models.Settings;
@@ -67,6 +68,11 @@ public class Service
 
         eventAggregator.GetEvent<SettingsLoadedEvent<Set>>().Subscribe(
             action: Initialize,
+            keepSubscriberReferenceAlive: true);
+
+        // The tabs get the keys of the controller which was opened, replaced or closed
+        eventAggregator.GetEvent<ControllerUpdatedEvent>().Subscribe(
+            action: OnControllerUpdated,
             keepSubscriberReferenceAlive: true);
     }
 
@@ -412,6 +418,8 @@ public class Service
 
         Grid.Initialize();
 
+        LoadKeys();
+
         RegisterKeys();
 
         Persist();
@@ -458,6 +466,41 @@ public class Service
             source.Dispose();
 
             eventAggregator.GetEvent<TabUpdatedEvent>().Publish(grid);
+        }
+    }
+
+    // Takes the keys of the controller in use from the stored assignments of all tabs.
+    // Returns true if the stored assignments changed.
+    private bool LoadKeys()
+    {
+        var controllerId = controllerService.ControllerId;
+        var result = false;
+
+        foreach (var tab in Grid.GetTabs())
+        {
+            result |= tab.LoadKey(controllerId);
+        }
+
+        return result;
+    }
+
+    private void OnControllerUpdated()
+    {
+        if (Grid == default)
+        {
+            return;
+        }
+
+        if (LoadKeys())
+        {
+            Persist();
+        }
+
+        RegisterKeys();
+
+        foreach (var tab in Grid.GetTabs())
+        {
+            eventAggregator.GetEvent<TabUpdatedEvent>().Publish(tab);
         }
     }
 
@@ -513,7 +556,9 @@ public class Service
         if (grid != default
             && grid.Key != key)
         {
-            grid.Key = key;
+            grid.StoreKey(
+                controllerId: controllerService.ControllerId,
+                key: key);
 
             Persist();
 

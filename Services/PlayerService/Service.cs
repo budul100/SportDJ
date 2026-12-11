@@ -11,6 +11,7 @@ using SportDJ.Commons.Assets;
 using SportDJ.Commons.Enums;
 using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
+using SportDJ.Commons.Extensions;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Ioc;
 using SportDJ.Commons.Logging;
@@ -73,9 +74,9 @@ public class Service
             filter: _ => player != default
                 && this.keyListenService?.IsListening(player) == true));
 
-        // The controller may be connected after the keys were registered
+        // The controller may be connected, replaced or closed after the keys were registered
         AddSubscription(eventAggregator?.GetEvent<ControllerUpdatedEvent>().Subscribe(
-            action: ApplyLed,
+            action: OnControllerUpdated,
             threadOption: ThreadOption.PublisherThread,
             keepSubscriberReferenceAlive: true));
 
@@ -384,7 +385,9 @@ public class Service
 
             controllerService.Unregister(player.Key);
 
-            player.Key = key;
+            player.StoreKey(
+                controllerId: controllerService.ControllerId,
+                key: key);
 
             // Without this the learned key only works after the next restart (InitializePlayer)
             RegisterKey();
@@ -464,7 +467,9 @@ public class Service
 
         controllerService.Unregister(player.Key);
 
-        player.Key = default;
+        player.StoreKey(
+            controllerId: controllerService.ControllerId,
+            key: default);
 
         settingsService.Save();
 
@@ -573,6 +578,8 @@ public class Service
 
     private void InitializePlayer()
     {
+        ResolveKey();
+
         RegisterKey();
 
         var paths = player.Paths
@@ -665,6 +672,20 @@ public class Service
         lock (lockSignalServices)
         {
             return signalServices.Contains(signalService);
+        }
+    }
+
+    // The controller was opened, replaced or closed, so the key of the controller in use applies
+    private void OnControllerUpdated()
+    {
+        if (player != default
+            && !isDisposed)
+        {
+            ResolveKey();
+
+            RegisterKey();
+
+            UpdateContent();
         }
     }
 
@@ -792,6 +813,15 @@ public class Service
         foreach (var signal in signals)
         {
             signal.Dispose();
+        }
+    }
+
+    // Takes the key of the controller in use from the stored assignments
+    private void ResolveKey()
+    {
+        if (player.LoadKey(controllerService.ControllerId))
+        {
+            settingsService.Save();
         }
     }
 

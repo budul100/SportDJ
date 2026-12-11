@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using SportDJ.Commons.Assets;
 
 namespace SportDJ.Commons.Models.Settings;
@@ -6,6 +6,11 @@ namespace SportDJ.Commons.Models.Settings;
 public class Session
 {
     #region Public Properties
+
+    /// <summary>
+    /// The identity of the controller which was opened last, so its keys stay visible without the device.
+    /// </summary>
+    public string ControllerId { get; set; }
 
     public string ControllerName { get; set; }
 

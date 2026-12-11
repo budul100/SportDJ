@@ -14,6 +14,13 @@ public interface IControllerService
 
     Controller Controller { get; }
 
+    /// <summary>
+    /// Identifies the controller in the settings: the name of its profile, otherwise its name without the
+    /// number Windows puts in front of devices of the same name. Without an opened controller it is the one
+    /// which was opened last.
+    /// </summary>
+    string ControllerId { get; }
+
     IEnumerable<Controller> Controllers { get; }
 
     #endregion Public Properties
