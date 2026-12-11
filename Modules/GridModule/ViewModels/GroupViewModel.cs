@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Grid;
-using SportDJ.Commons.Events.Hook;
 using SportDJ.Commons.Ioc;
 using SportDJ.Commons.Models.Structure;
 

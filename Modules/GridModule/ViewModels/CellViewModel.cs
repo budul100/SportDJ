@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using SportDJ.Commons.Enums;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Output;
 using SportDJ.Commons.Extensions;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Ioc;

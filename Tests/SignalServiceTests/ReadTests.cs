@@ -4,19 +4,18 @@ using System.IO;
 using System.Threading;
 using Moq;
 using NAudio.Wave;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Signal;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Models.Contents;
 using SportDJ.Commons.Models.Settings;
 using SportDJ.Services.SignalService.Windows;
 using SportDJ.Shareds.SampleProviders.Windows;
-using SportDJ.Tests.SignalServiceTests.Helpers;
 using Xunit;
 
 namespace SportDJ.Tests.SignalServiceTests;
 
-public class Tests
+public class ReadTests
 {
     #region Private Fields
 

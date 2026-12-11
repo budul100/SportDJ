@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using Avalonia.Controls;
 using SportDJ.Commons.Enums;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Panel;
 using SportDJ.Commons.Interfaces;
 
 namespace SportDJ.Services.PanelService;

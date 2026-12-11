@@ -143,7 +143,7 @@ public class LimitTests
     }
 
     [Fact]
-    public void MaxCount_Is256()
+    public void MaxCount_Default_Is256()
     {
         Assert.Equal(256, Max);
     }
@@ -164,7 +164,7 @@ public class LimitTests
     }
 
     [Fact]
-    public void OversizedGrid_CannotGrowFurther()
+    public void AddPlayer_OversizedGrid_IsIgnored()
     {
         var context = new ServiceContext(CreateRow(Max + 44));
 
@@ -175,7 +175,7 @@ public class LimitTests
     }
 
     [Fact]
-    public async Task OversizedGrid_CanStillBeReduced()
+    public async Task RemoveCellAsync_OversizedGrid_RemovesCell()
     {
         var context = new ServiceContext(CreateRow(Max + 44));
 
@@ -186,7 +186,7 @@ public class LimitTests
     }
 
     [Fact]
-    public void RejectedOperation_PublishesUpdateButDoesNotSave()
+    public void AddPlayer_AtMaxColumns_PublishesUpdateButDoesNotSave()
     {
         var context = new ServiceContext(CreateRow(Max));
 

@@ -8,7 +8,7 @@
     xmlns:views="using:SportDJ.Modules.DefinitionsModule.Views"
     xmlns:vm="using:SportDJ.Modules.DefinitionsModule.ViewModels"
     xmlns:vml="using:SportDJ.Shareds.ViewModelLocator"
-    vml:ViewModelLocator.AutoWireViewModel="True"
+    vml:ViewModelWiring.AutoWireViewModel="True"
     x:DataType="vm:DefinitionsViewModel"
     d:DesignHeight="500"
     d:DesignWidth="300"

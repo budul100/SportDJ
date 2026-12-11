@@ -1,7 +1,8 @@
 using SportDJ.Commons.Events.Aggregation;
+using SportDJ.Commons.Models.Structure;
 
-namespace SportDJ.Commons.Events.Stack;
+namespace SportDJ.Commons.Events;
 
 public class StackVisibleEvent
-    : PubSubEvent<Models.Structure.Player>
+    : PubSubEvent<Player>
 { }

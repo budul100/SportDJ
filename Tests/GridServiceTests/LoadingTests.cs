@@ -9,7 +9,7 @@ public class LoadingTests
     #region Public Methods
 
     [Fact]
-    public void LoadEmptyGroup()
+    public void Load_EmptyGroup_CreatesDefaultPlayerInTab()
     {
         var cell = new Group
         {
@@ -23,7 +23,7 @@ public class LoadingTests
     }
 
     [Fact]
-    public void LoadEmptySet()
+    public void Load_EmptySet_CreatesDefaultPlayer()
     {
         var context = new ServiceContext(new Grid());
 

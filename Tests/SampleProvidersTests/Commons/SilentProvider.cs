@@ -1,7 +1,7 @@
 using System;
 using NAudio.Wave;
 
-namespace SportDJ.Tests.SampleProvidersTests.Helpers;
+namespace SportDJ.Tests.SampleProvidersTests;
 
 internal sealed class SilentProvider(int sampleRate = 44100, int channels = 2)
     : ISampleProvider

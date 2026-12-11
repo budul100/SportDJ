@@ -39,15 +39,10 @@ internal static class TrackExtensions
         if (track != default
             && !string.IsNullOrWhiteSpace(search))
         {
-            bool containsPredicate(string s) => !string.IsNullOrWhiteSpace(s)
-                && s.Contains(
-                    value: search,
-                    comparisonType: StringComparison.OrdinalIgnoreCase);
-
-            result = containsPredicate(track.File)
-                || containsPredicate(track.Title)
-                || containsPredicate(track.Artist)
-                || containsPredicate(track.Info);
+            result = ContainsText(track.File, search)
+                || ContainsText(track.Title, search)
+                || ContainsText(track.Artist, search)
+                || ContainsText(track.Info, search);
         }
 
         return result;
@@ -72,9 +67,7 @@ internal static class TrackExtensions
                 try
                 {
                     using var input = new AudioFileReader(track.Path);
-                    var renderer = new WaveFormRenderer();
-
-                    using SKBitmap skBitmap = WaveFormRenderer.Render(
+                    using SKBitmap skBitmap = WaveFormPainter.Render(
                         waveStream: input,
                         settings: settings);
 
@@ -242,6 +235,14 @@ internal static class TrackExtensions
     #endregion Public Methods
 
     #region Private Methods
+
+    private static bool ContainsText(string text, string search)
+    {
+        return !string.IsNullOrWhiteSpace(text)
+            && text.Contains(
+                value: search,
+                comparisonType: StringComparison.OrdinalIgnoreCase);
+    }
 
     private static string GetInfo(this ATL.Track atlTrack)
     {

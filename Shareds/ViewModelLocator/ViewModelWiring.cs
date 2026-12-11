@@ -4,20 +4,20 @@ using Avalonia.Controls;
 
 namespace SportDJ.Shareds.ViewModelLocator;
 
-public static class ViewModelLocator
+public static class ViewModelWiring
 {
     #region Public Fields
 
     public static readonly AttachedProperty<bool> AutoWireViewModelProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>(
             name: "AutoWireViewModel",
-            ownerType: typeof(ViewModelLocator));
+            ownerType: typeof(ViewModelWiring));
 
     #endregion Public Fields
 
     #region Private Constructors
 
-    static ViewModelLocator()
+    static ViewModelWiring()
     {
         AutoWireViewModelProperty.Changed.AddClassHandler<Control>(OnAutoWireViewModelChanged);
     }

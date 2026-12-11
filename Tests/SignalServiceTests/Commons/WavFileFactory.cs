@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using NAudio.Wave;
 
-namespace SportDJ.Tests.SignalServiceTests.Helpers;
+namespace SportDJ.Tests.SignalServiceTests;
 
 internal static class WavFileFactory
 {

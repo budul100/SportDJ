@@ -1,12 +1,8 @@
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using SportDJ.Commons.Assets;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Grid;
-using SportDJ.Commons.Events.Hook;
-using SportDJ.Commons.Events.Output;
-using SportDJ.Commons.Events.Panel;
-using SportDJ.Commons.Events.Player;
 using SportDJ.Commons.Extensions;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Ioc;
@@ -60,7 +56,7 @@ public class PlayerViewModel
             keepSubscriberReferenceAlive: true,
             filter: p => player == p));
 
-        AddSubscription(eventAggregator?.GetEvent<PlayerUpdateEvent>().Subscribe(
+        AddSubscription(eventAggregator?.GetEvent<PlayerUpdatedEvent>().Subscribe(
             action: _ => UpdateContent(),
             threadOption: ThreadOption.UIThread,
             keepSubscriberReferenceAlive: true,

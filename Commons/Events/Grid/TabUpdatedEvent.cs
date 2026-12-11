@@ -1,7 +1,8 @@
 using SportDJ.Commons.Events.Aggregation;
+using SportDJ.Commons.Models.Structure;
 
-namespace SportDJ.Commons.Events.Grid;
+namespace SportDJ.Commons.Events;
 
 public class TabUpdatedEvent
-    : PubSubEvent<Models.Structure.Grid>
+    : PubSubEvent<Grid>
 { }

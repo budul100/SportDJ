@@ -16,7 +16,7 @@
     Height="{Binding Height, Mode=TwoWay}"
     d:DesignHeight="450"
     d:DesignWidth="800"
-    vml:ViewModelLocator.AutoWireViewModel="True"
+    vml:ViewModelWiring.AutoWireViewModel="True"
     x:DataType="vm:MainViewModel"
     Icon="/Assets/SportDJ.ico"
     WindowState="{Binding WindowState, Mode=TwoWay}"

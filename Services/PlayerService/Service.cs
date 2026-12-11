@@ -9,15 +9,8 @@ using Avalonia.Threading;
 using MsBox.Avalonia.Enums;
 using SportDJ.Commons.Assets;
 using SportDJ.Commons.Enums;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.App;
-using SportDJ.Commons.Events.Device;
-using SportDJ.Commons.Events.Hook;
-using SportDJ.Commons.Events.Mixer;
-using SportDJ.Commons.Events.Player;
-using SportDJ.Commons.Events.Signal;
-using SportDJ.Commons.Events.Stack;
-using SportDJ.Commons.Events.Track;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Ioc;
 using SportDJ.Commons.Logging;
@@ -475,7 +468,7 @@ public class Service
 
         settingsService.Save();
 
-        eventAggregator.GetEvent<PlayerUpdateEvent>().Publish(player);
+        eventAggregator.GetEvent<PlayerUpdatedEvent>().Publish(player);
     }
 
     #endregion Public Methods
@@ -834,7 +827,7 @@ public class Service
             return;
         }
 
-        eventAggregator.GetEvent<PlayerUpdateEvent>().Publish(player);
+        eventAggregator.GetEvent<PlayerUpdatedEvent>().Publish(player);
     }
 
     private void UpdateDuration()

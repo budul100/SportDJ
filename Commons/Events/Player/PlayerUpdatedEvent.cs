@@ -1,7 +1,8 @@
 using SportDJ.Commons.Events.Aggregation;
+using SportDJ.Commons.Models.Structure;
 
-namespace SportDJ.Commons.Events.Player;
+namespace SportDJ.Commons.Events;
 
-public class PlayerUpdateEvent
-    : PubSubEvent<Models.Structure.Player>
+public class PlayerUpdatedEvent
+    : PubSubEvent<Player>
 { }

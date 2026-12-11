@@ -13,7 +13,7 @@
     xmlns:vml="using:SportDJ.Shareds.ViewModelLocator"
     d:DesignHeight="50"
     d:DesignWidth="600"
-    vml:ViewModelLocator.AutoWireViewModel="True"
+    vml:ViewModelWiring.AutoWireViewModel="True"
     x:DataType="vm:DisplayViewModel"
     mc:Ignorable="d">
 

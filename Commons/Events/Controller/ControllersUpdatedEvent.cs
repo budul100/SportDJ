@@ -1,6 +1,6 @@
 using SportDJ.Commons.Events.Aggregation;
 
-namespace SportDJ.Commons.Events.Device;
+namespace SportDJ.Commons.Events;
 
 public class ControllersUpdatedEvent
     : PubSubEvent

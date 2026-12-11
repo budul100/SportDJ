@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NAudio.Wave;
 using NAudio.WaveFormRenderer.PeakProviders;
 using NAudio.WaveFormRenderer.RendererSettings;
@@ -6,7 +6,7 @@ using SkiaSharp;
 
 namespace NAudio.WaveFormRenderer;
 
-public class WaveFormRenderer
+public class WaveFormPainter
 {
     #region Public Methods
 

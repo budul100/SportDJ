@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 using NAudio.CoreAudioApi;
 using SportDJ.Commons.Assets;
 using SportDJ.Commons.Enums;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Volume;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Models.Records;
 using SportDJ.Services.MonitorService.Windows.Extensions;
@@ -36,7 +36,7 @@ public class Service(IEventAggregator eventAggregator)
 
     public bool IsReady => device != default;
 
-    public IEnumerable<Session> Sessions { get; private set; }
+    public IEnumerable<MonitorSession> Sessions { get; private set; }
 
     public VolumeType Type { get; private set; }
 
@@ -207,7 +207,7 @@ public class Service(IEventAggregator eventAggregator)
         eventAggregator.GetEvent<MonitorUpdatedEvent>().Publish(this);
     }
 
-    private IEnumerable<Session> GetSessions()
+    private IEnumerable<MonitorSession> GetSessions()
     {
         if (device != default)
         {
@@ -232,7 +232,7 @@ public class Service(IEventAggregator eventAggregator)
                         if (current.GetProcessID.ProcessExists()
                             && current.GetProcessID != baseProcessId)
                         {
-                            var result = new Session(
+                            var result = new MonitorSession(
                                 control: current,
                                 volumeInitial: current.SimpleAudioVolume.Volume);
 
@@ -244,7 +244,7 @@ public class Service(IEventAggregator eventAggregator)
         }
     }
 
-    private void RaiseVolume(IEnumerable<Session> sessions, float fadeStep,
+    private void RaiseVolume(IEnumerable<MonitorSession> sessions, float fadeStep,
         CancellationToken? cancellationToken)
     {
         if (sessions?.Count() > 0)
@@ -280,7 +280,7 @@ public class Service(IEventAggregator eventAggregator)
             : VolumeType.None;
     }
 
-    private void ReduceVolume(IEnumerable<Session> sessions, float fadeStep,
+    private void ReduceVolume(IEnumerable<MonitorSession> sessions, float fadeStep,
         CancellationToken cancellationToken)
     {
         if (sessions?.Count() > 0)

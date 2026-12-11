@@ -13,8 +13,8 @@ using SportDJ.App.Ioc;
 using SportDJ.App.ViewModels;
 using SportDJ.App.Views;
 using SportDJ.Commons.Enums;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.App;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Ioc;
 using SportDJ.Commons.Logging;
@@ -25,7 +25,7 @@ using SportDJ.Shareds.ViewModelLocator;
 
 namespace SportDJ.App;
 
-public class App
+public class SportApp
     : Application
 {
     #region Private Fields
@@ -50,7 +50,7 @@ public class App
     #region Public Methods
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder
-        .Configure<App>()
+        .Configure<SportApp>()
         .UsePlatformDetect();
 
     public override void Initialize()
@@ -74,7 +74,7 @@ public class App
         LogStartup("Container built");
 
         // Views get their view models from the container, so this has to be set before the first view is created
-        ViewModelLocator.Resolver = type => container.Resolve(type);
+        ViewModelWiring.Resolver = type => container.Resolve(type);
 
         mainWindow = !IsSingleViewLifetime
             ? container.Resolve<MainView>()

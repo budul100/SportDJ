@@ -2,8 +2,8 @@ using System;
 using System.Linq;
 using SportDJ.Commons.Assets;
 using SportDJ.Commons.Enums;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Player;
 using SportDJ.Commons.Extensions;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Models.Structure;
@@ -39,7 +39,7 @@ public class SettingsViewModel
         ListenMidiCommand = new DelegateCommand(ToggleMidi);
         ClearMidiCommand = new DelegateCommand(ClearMidi);
 
-        eventAggregator?.GetEvent<PlayerUpdateEvent>().Subscribe(
+        eventAggregator?.GetEvent<PlayerUpdatedEvent>().Subscribe(
             action: _ => Refresh(),
             threadOption: ThreadOption.UIThread,
             keepSubscriberReferenceAlive: true,

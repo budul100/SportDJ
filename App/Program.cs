@@ -12,7 +12,7 @@ public static class Program
     #region Public Methods
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder
-        .Configure<App>()
+        .Configure<SportApp>()
         .UsePlatformDetect()
         .With(new X11PlatformOptions
         {

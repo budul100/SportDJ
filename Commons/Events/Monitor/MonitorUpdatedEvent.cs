@@ -1,7 +1,7 @@
 using SportDJ.Commons.Events.Aggregation;
 using SportDJ.Commons.Interfaces;
 
-namespace SportDJ.Commons.Events.Volume;
+namespace SportDJ.Commons.Events;
 
 public class MonitorUpdatedEvent
     : PubSubEvent<IMonitorService>

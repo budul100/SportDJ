@@ -61,7 +61,7 @@ public class AddTests
     }
 
     [Fact]
-    public void AddGrid_NewTabContainsDefaultPlayer()
+    public void AddGrid_Right_NewTabContainsDefaultPlayer()
     {
         var context = CreateTabContext(out var group);
 
@@ -94,7 +94,7 @@ public class AddTests
     }
 
     [Fact]
-    public void AddGrid_SavesAndPublishesOnce()
+    public void AddGrid_Right_SavesAndPublishesOnce()
     {
         var context = CreateTabContext(out var group);
 

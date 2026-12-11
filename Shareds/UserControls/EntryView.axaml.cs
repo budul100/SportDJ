@@ -1,9 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using SportDJ.Commons.Assets;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Entry;
-using SportDJ.Commons.Events.Track;
 using SportDJ.Commons.Models.Contents;
 
 namespace SportDJ.Shareds.UserControls;

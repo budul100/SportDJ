@@ -3,7 +3,6 @@ using NAudio.Wave.SampleProviders;
 using SportDJ.Commons.Assets;
 using SportDJ.Commons.Enums;
 using SportDJ.Shareds.SampleProviders.Core;
-using SportDJ.Tests.SampleProvidersTests.Helpers;
 using Xunit;
 
 namespace SportDJ.Tests.SampleProvidersTests;

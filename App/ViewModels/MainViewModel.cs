@@ -9,11 +9,8 @@ using Avalonia.Controls.ApplicationLifetimes;
 using MsBox.Avalonia.Enums;
 using SportDJ.Commons.Assets;
 using SportDJ.Commons.Enums;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Mixer;
-using SportDJ.Commons.Events.Output;
-using SportDJ.Commons.Events.Panel;
-using SportDJ.Commons.Events.Settings;
 using SportDJ.Commons.Extensions;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Ioc;
@@ -478,7 +475,7 @@ public class MainViewModel
         userWantsToQuit = userWantsToQuit || !liveServices.Any(s => s.IsPlaying);
 
         if (!userWantsToQuit
-            && App.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            && Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             eventArgs.Cancel = true;
 

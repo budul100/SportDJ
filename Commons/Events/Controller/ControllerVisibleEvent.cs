@@ -1,6 +1,6 @@
 using SportDJ.Commons.Events.Aggregation;
 
-namespace SportDJ.Commons.Events.Device;
+namespace SportDJ.Commons.Events;
 
 /// <summary>
 /// The pane shows the settings of the control keys.

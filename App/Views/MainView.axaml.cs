@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
-using SportDJ.Commons.Events.Hook;
 
 namespace SportDJ.App.Views;
 

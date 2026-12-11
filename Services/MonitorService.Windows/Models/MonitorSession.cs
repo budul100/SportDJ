@@ -1,8 +1,8 @@
-﻿using NAudio.CoreAudioApi;
+using NAudio.CoreAudioApi;
 
 namespace SportDJ.Services.MonitorService.Windows.Models;
 
-public class Session(AudioSessionControl control, float volumeInitial)
+public class MonitorSession(AudioSessionControl control, float volumeInitial)
 {
     #region Public Properties
 
