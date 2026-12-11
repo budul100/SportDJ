@@ -45,7 +45,6 @@ public static class Program
     {
         var builder = BuildAvaloniaApp();
 
-        // InitializeLogging();
         if (args.Contains("--fbdev"))
         {
             SilenceConsole();
@@ -67,8 +66,11 @@ public static class Program
         new Thread(() =>
         {
             Console.CursorVisible = false;
+
             while (true)
+            {
                 Console.ReadKey(true);
+            }
         })
         { IsBackground = true }.Start();
     }
