@@ -54,6 +54,7 @@
     <ProjectReference Include="..\Services\StackService\StackService.csproj" />
     <ProjectReference Include="..\Services\StorageService\StorageService.csproj" />
     <ProjectReference Include="..\Services\TrackService\TrackService.csproj" />
+    <ProjectReference Include="..\Shareds\ViewModelLocator\ViewModelLocator.csproj" />
   </ItemGroup>
 
   <ItemGroup>

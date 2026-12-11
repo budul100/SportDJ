@@ -5,14 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Avalonia" />
     <PackageReference Include="bodong.PropertyModels" />
     <PackageReference Include="MessageBox.Avalonia" />
     <PackageReference Include="NAudio.Core" />
     <PackageReference Include="SkiaSharp" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Shareds\ViewModelLocator\ViewModelLocator.csproj" />
   </ItemGroup>
 
 </Project>

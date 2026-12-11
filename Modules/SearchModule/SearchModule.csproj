@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shareds\UserControls\UserControls.csproj" />
+    <ProjectReference Include="..\..\Shareds\ViewModelLocator\ViewModelLocator.csproj" />
   </ItemGroup>
 
 </Project>
