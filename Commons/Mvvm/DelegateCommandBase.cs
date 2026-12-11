@@ -22,12 +22,12 @@ public abstract class DelegateCommandBase
 
     #region Public Methods
 
-    bool ICommand.CanExecute(object parameter)
+    bool ICommand.CanExecute(object? parameter)
     {
         return CanExecuteCore(parameter);
     }
 
-    void ICommand.Execute(object parameter)
+    void ICommand.Execute(object? parameter)
     {
         ExecuteCore(parameter);
     }
@@ -50,7 +50,9 @@ public abstract class DelegateCommandBase
         }
         else
         {
-            handler(this, EventArgs.Empty);
+            handler(
+                sender: this,
+                e: EventArgs.Empty);
         }
     }
 

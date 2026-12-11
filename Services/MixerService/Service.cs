@@ -224,14 +224,15 @@ public class Service
             return;
         }
 
-        var isKnown = false;
+        bool isKnown;
 
         lock (lockSignalServices)
         {
             isKnown = signalServices.Remove(signalService);
         }
 
-        // The provider has to leave the mix before the signal is disposed, otherwise the audio thread keeps reading it
+        // The provider has to leave the mix before the signal is disposed,
+        // otherwise the audio thread keeps reading it
         if (isKnown)
         {
             RemoveSignal(signalService);
@@ -362,11 +363,13 @@ public class Service
                 .Where(s => s != signalService
                     && s?.State == StateType.Pause).ToArray();
 
-            var fadeInMilliseconds = settingsService.Contents.Options.FadeOnMixInMilliseconds > 0 && playingServices.Length != 0
+            var fadeInMilliseconds = settingsService.Contents.Options.FadeOnMixInMilliseconds > 0
+                && playingServices.Length != 0
                 ? settingsService.Contents.Options.FadeOnMixInMilliseconds
                 : 0;
 
-            var fadeOutMilliSeconds = settingsService.Contents.Options.FadeOnMixOutMilliseconds > 0 && playingServices.Length != 0
+            var fadeOutMilliSeconds = settingsService.Contents.Options.FadeOnMixOutMilliseconds > 0
+                && playingServices.Length != 0
                 ? settingsService.Contents.Options.FadeOnMixOutMilliseconds
                 : 0;
 

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Text;
 using SportDJ.Commons.Enums;
 
@@ -24,7 +25,11 @@ public record LogEntry(DateTime Time, LogLevel Level, string Source, string Mess
     {
         var result = new StringBuilder();
 
-        result.Append(Time.ToString("yyyy-MM-dd HH:mm:ss.fff"));
+        var time = Time.ToString(
+            format: "yyyy-MM-dd HH:mm:ss.fff",
+            provider: CultureInfo.InvariantCulture);
+
+        result.Append(time);
         result.Append(' ');
         result.Append(GetLevelText());
         result.Append(' ');

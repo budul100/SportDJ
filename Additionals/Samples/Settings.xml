@@ -67,8 +67,8 @@
 							<Cell xsi:type="Player" Column="0" Row="2" IsLoop="false" IsOverlay="false" KeyCode="NumPad1" Name="Einlauf" ResetPosition="false">
 								<Key>
 									<Type>Note</Type>
-									<Channel>0</Channel>
-									<Number>0</Number>
+									<Channel>10</Channel>
+									<Number>36</Number>
 								</Key>
 								<Paths>
 									<Path>..\..\..\..\..\SportDJ\Beginn\Start - Damen\Start - 300 Violin Orchestra.mp3</Path>
