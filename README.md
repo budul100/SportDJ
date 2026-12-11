@@ -1,5 +1,7 @@
 # SportDJ
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A simple, fast sample player for PA announcers and DJs at sports events. Every sound sits on its own key, one press starts it, and nothing gets in the way when things get busy.
 
 <!-- Screenshot: main window -->
@@ -71,3 +73,18 @@ SportDJ stores the sound locations relative to the settings file, so you can cop
 ## Feedback
 
 Found a problem or have an idea? Please open an [issue](https://github.com/budul100/SportDJ/issues).
+
+## Build and test
+
+You need Visual Studio 2026 or the .NET 10 SDK (see `global.json`).
+
+```
+dotnet build
+dotnet test
+```
+
+`Build.bat` publishes a self-contained build and creates the setups with Inno Setup 6 (output in `_Setup`). The tests of the device service need an audio output device.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

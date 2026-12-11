@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<ItemGroup>
-		<PackageReference Include="NAudio" Version="3.3.0" />
-		<PackageReference Include="z440.atl.core" Version="7.22.0" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio" />
+    <PackageReference Include="z440.atl.core" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\..\Shareds\SampleRenderers\SampleRenderers.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shareds\SampleRenderers\SampleRenderers.csproj" />
+  </ItemGroup>
 
 </Project>

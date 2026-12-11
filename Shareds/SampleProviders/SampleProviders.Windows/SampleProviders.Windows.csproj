@@ -1,17 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<PropertyGroup>
-		<TargetFramework>$(WindowsTargetFramework)</TargetFramework>
-	</PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
 
-	<ItemGroup>
-		<PackageReference Include="NAudio" Version="3.3.0" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\..\..\Commons\Commons.csproj" />
-		<ProjectReference Include="..\SampleProviders.Abstractions\SampleProviders.Abstractions.csproj" />
-		<ProjectReference Include="..\SampleProviders.Core\SampleProviders.Core.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Commons\Commons.csproj" />
+    <ProjectReference Include="..\SampleProviders.Abstractions\SampleProviders.Abstractions.csproj" />
+    <ProjectReference Include="..\SampleProviders.Core\SampleProviders.Core.csproj" />
+  </ItemGroup>
 
 </Project>

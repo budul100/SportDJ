@@ -1,18 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<PropertyGroup>
-		<RootNamespace>SportDJ.Commons</RootNamespace>
-	</PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace>SportDJ.Commons</RootNamespace>
+  </PropertyGroup>
 
-	<ItemGroup>
-		<PackageReference Include="bodong.PropertyModels" Version="12.0.0" />
-		<PackageReference Include="MessageBox.Avalonia" Version="12.1.0" />
-		<PackageReference Include="NAudio.Core" Version="3.3.0" />
-		<PackageReference Include="SkiaSharp" Version="4.157.0" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="bodong.PropertyModels" />
+    <PackageReference Include="MessageBox.Avalonia" />
+    <PackageReference Include="NAudio.Core" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\Shareds\ViewModelLocator\ViewModelLocator.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Shareds\ViewModelLocator\ViewModelLocator.csproj" />
+  </ItemGroup>
 
 </Project>

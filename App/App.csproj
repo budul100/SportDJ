@@ -1,72 +1,72 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-	<PropertyGroup>
-		<OutputType>WinExe</OutputType>
-		<TargetFramework>$(WindowsTargetFramework)</TargetFramework>
-		<RootNamespace>SportDJ.App</RootNamespace>
-		<VersionMajor>2</VersionMajor>
-		<VersionMinor>2</VersionMinor>
-		<VersionBuild>0</VersionBuild>
-		<AssemblyName>SportDJ</AssemblyName>
-		<AssemblyVersion>$(VersionMajor).$(VersionMinor).$(VersionBuild)</AssemblyVersion>
-		<ApplicationManifest>app.manifest</ApplicationManifest>
-		<ApplicationIcon>Assets\SportDJ.ico</ApplicationIcon>
-		<PublishReadyToRun>true</PublishReadyToRun>
-		<PublishReadyToRunShowWarnings>true</PublishReadyToRunShowWarnings>
-		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-		<IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
-		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-		<IsRidAgnostic>false</IsRidAgnostic>
-	</PropertyGroup>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>SportDJ.App</RootNamespace>
+    <VersionMajor>2</VersionMajor>
+    <VersionMinor>2</VersionMinor>
+    <VersionBuild>0</VersionBuild>
+    <AssemblyName>SportDJ</AssemblyName>
+    <AssemblyVersion>$(VersionMajor).$(VersionMinor).$(VersionBuild)</AssemblyVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\SportDJ.ico</ApplicationIcon>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishReadyToRunShowWarnings>true</PublishReadyToRunShowWarnings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <IsRidAgnostic>false</IsRidAgnostic>
+  </PropertyGroup>
 
-	<ItemGroup>
-		<AvaloniaResource Include="Assets\**" />
-	</ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Avalonia" Version="12.2.0" />
-		<PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
-		<PackageReference Include="Avalonia.LinuxFramebuffer" Version="12.2.0" />
-		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
-		<PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-		<PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.2.0" />
-		<PackageReference Include="Xaml.Behaviors.Interactions" Version="12.2.0" />
-		<PackageReference Include="Xaml.Behaviors.Interactivity" Version="12.2.0" />
-		<!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.LinuxFramebuffer" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Xaml.Behaviors.Avalonia" />
+    <PackageReference Include="Xaml.Behaviors.Interactions" />
+    <PackageReference Include="Xaml.Behaviors.Interactivity" />
+    <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\Commons\Commons.csproj" />
-		<ProjectReference Include="..\Modules\ControllerModule\ControllerModule.csproj" />
-		<ProjectReference Include="..\Modules\DefinitionsModule\DefinitionsModule.csproj" />
-		<ProjectReference Include="..\Modules\DisplayModule\DisplayModule.csproj" />
-		<ProjectReference Include="..\Modules\GridModule\GridModule.csproj" />
-		<ProjectReference Include="..\Modules\SearchModule\SearchModule.csproj" />
-		<ProjectReference Include="..\Modules\SettingsModule\SettingsModule.csproj" />
-		<ProjectReference Include="..\Services\ControllerService\ControllerService.csproj" />
-		<ProjectReference Include="..\Services\DialogService\DialogService.csproj" />
-		<ProjectReference Include="..\Services\DispatcherService\DispatcherService.csproj" />
-		<ProjectReference Include="..\Services\GridService\GridService.csproj" />
-		<ProjectReference Include="..\Services\KeyboardService\KeyboardService.csproj" />
-		<ProjectReference Include="..\Services\MixerService\MixerService.csproj" />
-		<ProjectReference Include="..\Services\OutputService\OutputService.csproj" />
-		<ProjectReference Include="..\Services\PanelService\PanelService.csproj" />
-		<ProjectReference Include="..\Services\PlayerService\PlayerService.csproj" />
-		<ProjectReference Include="..\Services\StackService\StackService.csproj" />
-		<ProjectReference Include="..\Services\StorageService\StorageService.csproj" />
-		<ProjectReference Include="..\Services\TrackService\TrackService.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Commons\Commons.csproj" />
+    <ProjectReference Include="..\Modules\ControllerModule\ControllerModule.csproj" />
+    <ProjectReference Include="..\Modules\DefinitionsModule\DefinitionsModule.csproj" />
+    <ProjectReference Include="..\Modules\DisplayModule\DisplayModule.csproj" />
+    <ProjectReference Include="..\Modules\GridModule\GridModule.csproj" />
+    <ProjectReference Include="..\Modules\SearchModule\SearchModule.csproj" />
+    <ProjectReference Include="..\Modules\SettingsModule\SettingsModule.csproj" />
+    <ProjectReference Include="..\Services\ControllerService\ControllerService.csproj" />
+    <ProjectReference Include="..\Services\DialogService\DialogService.csproj" />
+    <ProjectReference Include="..\Services\DispatcherService\DispatcherService.csproj" />
+    <ProjectReference Include="..\Services\GridService\GridService.csproj" />
+    <ProjectReference Include="..\Services\KeyboardService\KeyboardService.csproj" />
+    <ProjectReference Include="..\Services\MixerService\MixerService.csproj" />
+    <ProjectReference Include="..\Services\OutputService\OutputService.csproj" />
+    <ProjectReference Include="..\Services\PanelService\PanelService.csproj" />
+    <ProjectReference Include="..\Services\PlayerService\PlayerService.csproj" />
+    <ProjectReference Include="..\Services\StackService\StackService.csproj" />
+    <ProjectReference Include="..\Services\StorageService\StorageService.csproj" />
+    <ProjectReference Include="..\Services\TrackService\TrackService.csproj" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\Services\DeviceService.Windows\DeviceService.Windows.csproj" />
-		<ProjectReference Include="..\Services\MonitorService.Windows\MonitorService.Windows.csproj" />
-		<ProjectReference Include="..\Services\SignalService.Windows\SignalService.Windows.csproj" />
-		<ProjectReference Include="..\Shareds\SampleProviders\SampleProviders.Windows\SampleProviders.Windows.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Services\DeviceService.Windows\DeviceService.Windows.csproj" />
+    <ProjectReference Include="..\Services\MonitorService.Windows\MonitorService.Windows.csproj" />
+    <ProjectReference Include="..\Services\SignalService.Windows\SignalService.Windows.csproj" />
+    <ProjectReference Include="..\Shareds\SampleProviders\SampleProviders.Windows\SampleProviders.Windows.csproj" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\Services\MonitorService.Mixxx\MonitorService.Mixxx.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Services\MonitorService.Mixxx\MonitorService.Mixxx.csproj" />
+  </ItemGroup>
 
 </Project>

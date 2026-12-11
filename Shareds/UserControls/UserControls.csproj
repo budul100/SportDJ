@@ -1,16 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<PropertyGroup>
-		<AvaloniaXamlReportImportance>High</AvaloniaXamlReportImportance>
-		<AvaloniaXamlVerboseExceptions>true</AvaloniaXamlVerboseExceptions>
-	</PropertyGroup>
+  <PropertyGroup>
+    <AvaloniaXamlReportImportance>High</AvaloniaXamlReportImportance>
+    <AvaloniaXamlVerboseExceptions>true</AvaloniaXamlVerboseExceptions>
+  </PropertyGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Avalonia" Version="12.2.0" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\..\Commons\Commons.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Commons\Commons.csproj" />
+  </ItemGroup>
 
 </Project>

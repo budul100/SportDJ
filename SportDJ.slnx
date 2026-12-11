@@ -1,4 +1,11 @@
 <Solution>
+  <Folder Name="/Additionals/">
+    <File Path="Build.bat" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
   <Folder Name="/Modules/">
     <Project Path="Modules/ControllerModule/ControllerModule.csproj" />
     <Project Path="Modules/DefinitionsModule/DefinitionsModule.csproj" />
@@ -43,9 +50,6 @@
     <Project Path="Tests/SignalServiceTests/SignalServiceTests.csproj" />
     <Project Path="Tests/StackServiceTests/StackServiceTests.csproj" />
     <Project Path="Tests/TrackServiceTests/TrackServiceTests.csproj" />
-  </Folder>
-  <Folder Name="/_Projects/">
-    <File Path="Directory.Build.props" />
   </Folder>
   <Project Path="App/App.csproj" />
   <Project Path="Commons/Commons.csproj" />

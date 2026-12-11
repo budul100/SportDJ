@@ -1,18 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<ItemGroup>
-		<PackageReference Include="budul.AvaloniaGridDefinitionBehavoir" Version="1.1.1" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="budul.AvaloniaGridDefinitionBehavoir" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\..\Shareds\UserControls\UserControls.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <PackageReference Update="Avalonia" Version="12.2.0" />
-	  <PackageReference Update="Material.Icons.Avalonia" Version="3.0.2" />
-	  <PackageReference Update="Xaml.Behaviors.Interactions" Version="12.2.0" />
-	  <PackageReference Update="Xaml.Behaviors.Interactivity" Version="12.2.0" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shareds\UserControls\UserControls.csproj" />
+  </ItemGroup>
 
 </Project>

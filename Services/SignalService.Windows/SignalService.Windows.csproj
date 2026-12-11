@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<PropertyGroup>
-		<TargetFramework>$(WindowsTargetFramework)</TargetFramework>
-	</PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\..\Shareds\SampleProviders\SampleProviders.Core\SampleProviders.Core.csproj" />
-		<ProjectReference Include="..\..\Shareds\SampleProviders\SampleProviders.Windows\SampleProviders.Windows.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shareds\SampleProviders\SampleProviders.Core\SampleProviders.Core.csproj" />
+    <ProjectReference Include="..\..\Shareds\SampleProviders\SampleProviders.Windows\SampleProviders.Windows.csproj" />
+  </ItemGroup>
 
 </Project>

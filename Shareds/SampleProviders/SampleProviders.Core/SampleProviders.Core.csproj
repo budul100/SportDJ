@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<ItemGroup>
-		<PackageReference Include="NAudio.Core" Version="3.3.0" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Core" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\..\..\Commons\Commons.csproj" />
-		<ProjectReference Include="..\SampleProviders.Abstractions\SampleProviders.Abstractions.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Commons\Commons.csproj" />
+    <ProjectReference Include="..\SampleProviders.Abstractions\SampleProviders.Abstractions.csproj" />
+  </ItemGroup>
 
 </Project>
