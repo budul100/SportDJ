@@ -3,6 +3,7 @@ using Xunit;
 
 namespace SportDJ.Tests.StackServiceTests;
 
+[Collection(Base.CollectionName)]
 public class PlayTests
     : Base
 {

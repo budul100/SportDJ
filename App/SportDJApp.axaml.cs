@@ -25,7 +25,7 @@ using SportDJ.Shareds.ViewModelLocator;
 
 namespace SportDJ.App;
 
-public class SportApp
+public class SportDJApp
     : Application
 {
     #region Private Fields
@@ -50,7 +50,7 @@ public class SportApp
     #region Public Methods
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder
-        .Configure<SportApp>()
+        .Configure<SportDJApp>()
         .UsePlatformDetect();
 
     public override void Initialize()

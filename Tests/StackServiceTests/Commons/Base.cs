@@ -11,6 +11,13 @@ namespace SportDJ.Tests.StackServiceTests;
 
 public abstract class Base
 {
+    #region Public Fields
+
+    // The track service serializes the analysis with static locks, so parallel test classes slow each other down
+    public const string CollectionName = "StackService";
+
+    #endregion Public Fields
+
     #region Private Fields
 
     private readonly Mock<IEventAggregator> eventAggregator = new();

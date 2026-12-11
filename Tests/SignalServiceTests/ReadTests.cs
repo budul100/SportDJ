@@ -55,7 +55,7 @@ public class ReadTests
         }
         finally
         {
-            File.Delete(path);
+            WavFileFactory.Delete(path);
         }
     }
 
@@ -96,7 +96,7 @@ public class ReadTests
         }
         finally
         {
-            File.Delete(path);
+            WavFileFactory.Delete(path);
         }
     }
 
