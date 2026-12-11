@@ -15,7 +15,7 @@ public class ControlKeyViewModel
     private const string KeyboardHint = "Press a key...";
     private const string NoKey = "None";
 
-    private readonly Func<string> getKeyCode;
+    private readonly Func<string?> getKeyCode;
     private readonly IKeyboardService keyboardService;
     private readonly Action<string> setKeyCode;
 
@@ -23,7 +23,7 @@ public class ControlKeyViewModel
 
     #region Public Constructors
 
-    public ControlKeyViewModel(string title, Func<string> getKeyCode, Action<string> setKeyCode,
+    public ControlKeyViewModel(string title, Func<string?> getKeyCode, Action<string> setKeyCode,
         IKeyboardService keyboardService)
     {
         this.getKeyCode = getKeyCode ?? throw new ArgumentNullException(nameof(getKeyCode));
@@ -54,7 +54,7 @@ public class ControlKeyViewModel
         ? KeyboardHint
         : NoKey;
 
-    public string KeyCode => getKeyCode();
+    public string? KeyCode => getKeyCode();
 
     public DelegateCommand ListenCommand { get; }
 

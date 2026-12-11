@@ -89,7 +89,7 @@ public class ControllerSettingsViewModel
 
     #region Private Properties
 
-    private Options Options => settingsService?.Contents?.Options;
+    private Options? Options => settingsService?.Contents?.Options;
 
     #endregion Private Properties
 

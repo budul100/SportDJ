@@ -16,20 +16,20 @@ public class GridViewModel
     #region Private Fields
 
     private readonly ViewModelCache cache;
-    private readonly Grid grid;
-    private readonly IPanelService panelService;
+    private readonly Grid? grid;
+    private readonly IPanelService? panelService;
 
     private int columns;
     private bool isSelected;
     private bool isSettingsVisible;
-    private GroupViewModel parent;
+    private GroupViewModel? parent;
     private int rows;
 
     #endregion Private Fields
 
     #region Public Constructors
 
-    public GridViewModel(IContainerProvider containerProvider, Grid grid, GroupViewModel parent = default)
+    public GridViewModel(IContainerProvider? containerProvider, Grid? grid, GroupViewModel? parent = default)
         : this(
             containerProvider: containerProvider,
             cache: new ViewModelCache(),
@@ -41,8 +41,8 @@ public class GridViewModel
 
     #region Internal Constructors
 
-    internal GridViewModel(IContainerProvider containerProvider, ViewModelCache cache, Grid grid,
-        GroupViewModel parent)
+    internal GridViewModel(IContainerProvider? containerProvider, ViewModelCache cache, Grid? grid,
+        GroupViewModel? parent)
         : base(containerProvider: containerProvider, element: grid)
     {
         this.cache = cache;
@@ -117,7 +117,7 @@ public class GridViewModel
     /// <summary>
     /// The tab of the structure this view model shows.
     /// </summary>
-    public Grid Model => grid;
+    public Grid? Model => grid;
 
     public int Rows
     {
@@ -137,7 +137,7 @@ public class GridViewModel
         parent?.Show(this);
     }
 
-    internal void SetParent(GroupViewModel parent)
+    internal void SetParent(GroupViewModel? parent)
     {
         this.parent = parent;
     }
@@ -151,7 +151,8 @@ public class GridViewModel
         var rowsCount = 0;
         var columnsCount = 0;
 
-        if (grid?.Cells?.Count > 0)
+        if (grid != default
+            && grid.Cells.Count > 0)
         {
             var isOnCanvas = parent == default
                 && grid.Cells.Count == 1;
@@ -255,7 +256,10 @@ public class GridViewModel
             // The tab, whose settings are shown, is the selected one as well
             Reveal();
 
-            eventAggregator?.GetEvent<TabVisibleEvent>().Publish(grid);
+            if (grid != default)
+            {
+                eventAggregator?.GetEvent<TabVisibleEvent>().Publish(grid);
+            }
 
             panelService?.Activate<IGridService>();
         }

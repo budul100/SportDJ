@@ -18,23 +18,23 @@ public abstract class CellViewModel
 {
     #region Protected Fields
 
-    protected readonly IContainerProvider containerProvider;
-    protected readonly IDialogService dialogService;
-    protected readonly IEventAggregator eventAggregator;
+    protected readonly IContainerProvider? containerProvider;
+    protected readonly IDialogService? dialogService;
+    protected readonly IEventAggregator? eventAggregator;
 
-    protected IOutputService outputServiceLive;
+    protected IOutputService? outputServiceLive;
 
     #endregion Protected Fields
 
     #region Private Fields
 
-    private readonly IKeyable keyable;
-    private readonly IKeyboardService keyListenService;
-    private readonly INameable nameable;
-    private readonly IStorageService<Set> settingsService;
+    private readonly IKeyable? keyable;
+    private readonly IKeyboardService? keyListenService;
+    private readonly INameable? nameable;
+    private readonly IStorageService<Set>? settingsService;
     private readonly List<SubscriptionToken> subscriptions = [];
 
-    private Cell cell;
+    private Cell? cell;
     private bool isDisposed;
     private bool isRenaming;
 
@@ -42,7 +42,7 @@ public abstract class CellViewModel
 
     #region Protected Constructors
 
-    protected CellViewModel(IContainerProvider containerProvider, object element)
+    protected CellViewModel(IContainerProvider? containerProvider, object? element)
     {
         this.containerProvider = containerProvider;
 
@@ -79,11 +79,11 @@ public abstract class CellViewModel
         set { SetProperty(ref isRenaming, value); }
     }
 
-    public string Key => KeyCode?.GetKey();
+    public string? Key => KeyCode?.GetKey();
 
-    public string KeyCode => keyable?.KeyCode;
+    public string? KeyCode => keyable?.KeyCode;
 
-    public virtual string Name
+    public virtual string? Name
     {
         get { return nameable?.Name; }
 
@@ -149,7 +149,7 @@ public abstract class CellViewModel
 
     #region Protected Methods
 
-    protected void AddSubscription(SubscriptionToken subscription)
+    protected void AddSubscription(SubscriptionToken? subscription)
     {
         if (subscription != default)
         {

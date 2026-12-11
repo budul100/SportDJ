@@ -20,7 +20,7 @@ public class TabSettingsViewModel
 
     private readonly IGridService gridService;
 
-    private Grid tab;
+    private Grid? tab;
 
     #endregion Private Fields
 
@@ -59,22 +59,24 @@ public class TabSettingsViewModel
 
     public DelegateCommand ClearMidiCommand { get; }
 
-    public Grid Current => tab;
+    public Grid? Current => tab;
 
     public bool HasKey => !IsListeningKeyboard
         && !string.IsNullOrWhiteSpace(KeyCode);
 
     public bool IsActive => tab != default;
 
-    public bool IsListeningKeyboard => gridService?.IsListening(tab) == true;
+    public bool IsListeningKeyboard => tab != default
+        && gridService?.IsListening(tab) == true;
 
-    public bool IsListeningMidi => gridService?.IsListeningMidi(tab) == true;
+    public bool IsListeningMidi => tab != default
+        && gridService?.IsListeningMidi(tab) == true;
 
     public string KeyboardText => IsListeningKeyboard
         ? KeyboardHint
         : NoKey;
 
-    public string KeyCode => tab?.KeyCode;
+    public string? KeyCode => tab?.KeyCode;
 
     public DelegateCommand ListenKeyboardCommand { get; }
 
@@ -84,11 +86,19 @@ public class TabSettingsViewModel
         ? MidiHint
         : tab?.Key.GetText() ?? NoKey;
 
-    public string Name
+    public string? Name
     {
         get => tab?.Name;
 
-        set => gridService?.SetName(tab, value);
+        set
+        {
+            if (tab != default)
+            {
+                gridService?.SetName(
+                    grid: tab,
+                    name: value);
+            }
+        }
     }
 
     public override string Title => Titel;
@@ -109,7 +119,7 @@ public class TabSettingsViewModel
         RaisePropertyChanged(nameof(Name));
     }
 
-    public void Set(Grid tab)
+    public void Set(Grid? tab)
     {
         if (this.tab != tab)
         {
@@ -138,12 +148,20 @@ public class TabSettingsViewModel
 
     private void ClearKeyboard()
     {
-        gridService?.SetKeyCode(tab, default);
+        if (tab != default)
+        {
+            gridService?.SetKeyCode(
+                grid: tab,
+                keyCode: default);
+        }
     }
 
     private void ClearMidi()
     {
-        gridService?.ClearMidi(tab);
+        if (tab != default)
+        {
+            gridService?.ClearMidi(tab);
+        }
     }
 
     private void Refresh()
@@ -161,25 +179,31 @@ public class TabSettingsViewModel
 
     private void ToggleKeyboard()
     {
-        if (gridService?.IsListening(tab) == true)
+        if (tab != default)
         {
-            gridService.CancelListening();
-        }
-        else
-        {
-            gridService?.ListenKey(tab);
+            if (gridService?.IsListening(tab) == true)
+            {
+                gridService.CancelListening();
+            }
+            else
+            {
+                gridService?.ListenKey(tab);
+            }
         }
     }
 
     private void ToggleMidi()
     {
-        if (gridService?.IsListeningMidi(tab) == true)
+        if (tab != default)
         {
-            gridService.CancelListening();
-        }
-        else
-        {
-            gridService?.ListenMidi(tab);
+            if (gridService?.IsListeningMidi(tab) == true)
+            {
+                gridService.CancelListening();
+            }
+            else
+            {
+                gridService?.ListenMidi(tab);
+            }
         }
     }
 

@@ -25,29 +25,29 @@ public class SettingsViewModel
 
     private readonly IControllerService controllerService;
     private readonly IDialogService dialogService;
-    private readonly IEventAggregator eventAggregator;
+    private readonly IEventAggregator? eventAggregator;
     private readonly FilePickerFileType[] fileTypeFilter = [new(Constants.SettingsExtension)];
-    private readonly IOutputService outputService;
-    private readonly Output outputSettings;
+    private readonly IOutputService? outputService;
+    private readonly Output? outputSettings;
     private readonly IPanelService panelService;
     private readonly IStorageService<Session> sessionService;
     private readonly IStorageService<Set> settingsService;
 
-    private Controller controller;
+    private Controller? controller;
     private bool controllersNotAvailable;
-    private Device device;
+    private Device? device;
     private bool devicesNotAvailable;
     private bool isControllersLoading;
     private bool isDevicesLoading;
     private bool isUpdateControllers;
     private bool isUpdateDevices;
-    private IStorageFolder startLocation;
+    private IStorageFolder? startLocation;
 
     #endregion Private Fields
 
     #region Public Constructors
 
-    public SettingsViewModel(IContainerProvider containerProvider, IEventAggregator eventAggregator,
+    public SettingsViewModel(IContainerProvider? containerProvider, IEventAggregator? eventAggregator,
         IDialogService dialogService, IPanelService panelService, IStorageService<Set> settingsService,
         IStorageService<Session> sessionService, IControllerService controllerService)
     {
@@ -130,7 +130,7 @@ public class SettingsViewModel
 
     #region Public Properties
 
-    public Controller Controller
+    public Controller? Controller
     {
         get { return controller; }
         set
@@ -157,7 +157,7 @@ public class SettingsViewModel
         set { SetProperty(ref controllersNotAvailable, value); }
     }
 
-    public Device Device
+    public Device? Device
     {
         get { return device; }
         set
@@ -170,7 +170,7 @@ public class SettingsViewModel
                 {
                     DevicesNotAvailable = true;
 
-                    outputService.Set(device.Name);
+                    outputService?.Set(device.Name);
                 }
             }
         }
@@ -199,7 +199,7 @@ public class SettingsViewModel
         private set { SetProperty(ref isDevicesLoading, value); }
     }
 
-    public Options Options => settingsService?.Contents?.Options;
+    public Options? Options => settingsService?.Contents?.Options;
 
     public DelegateCommand SettingsLoadCommand { get; }
 
@@ -388,14 +388,14 @@ public class SettingsViewModel
     {
         settingsService.Save();
 
-        eventAggregator.GetEvent<SettingsUpdatedEvent<Set>>().Publish();
+        eventAggregator?.GetEvent<SettingsUpdatedEvent<Set>>().Publish();
 
         RaisePropertyChanged(nameof(IsActive));
     }
 
     private async Task SaveSettingsAsync()
     {
-        var fileName = Path.GetFileNameWithoutExtension(sessionService?.Contents?.SettingsPath);
+        var fileName = Path.GetFileNameWithoutExtension(sessionService.Contents.SettingsPath);
 
         var path = await dialogService.SaveFilePickerAsync(
             title: Texts.SettingsSaveHeader,

@@ -16,18 +16,18 @@ public class PlayerViewModel
 {
     #region Private Fields
 
-    private readonly IPanelService panelService;
-    private readonly Player player;
-    private readonly IPlayerService playerService;
+    private readonly IPanelService? panelService;
+    private readonly Player? player;
+    private readonly IPlayerService? playerService;
 
     private bool isSettingsVisible;
-    private GridViewModel parent;
+    private GridViewModel? parent;
 
     #endregion Private Fields
 
     #region Public Constructors
 
-    public PlayerViewModel(IContainerProvider containerProvider, Player player, GridViewModel parent)
+    public PlayerViewModel(IContainerProvider? containerProvider, Player? player, GridViewModel? parent)
         : base(containerProvider: containerProvider, element: player)
     {
         this.player = player;
@@ -87,7 +87,7 @@ public class PlayerViewModel
             keepSubscriberReferenceAlive: true,
             filter: k => this.parent?.IsVisible == true
                 && !IsAnyListening
-                && k == player.KeyCode));
+                && k == player?.KeyCode));
 
         AddSubscription(eventAggregator?.GetEvent<PlayerVisibleEvent>().Subscribe(
             action: p => IsSettingsVisible = p == player,
@@ -104,8 +104,11 @@ public class PlayerViewModel
             threadOption: ThreadOption.PublisherThread,
             keepSubscriberReferenceAlive: true));
 
-        playerService?.Initialize(
-            player: player);
+        if (player != default)
+        {
+            playerService?.Initialize(
+                player: player);
+        }
 
         Initialize();
     }
@@ -114,11 +117,9 @@ public class PlayerViewModel
 
     #region Public Properties
 
-    public virtual Bitmap Bitmap => playerService?.Track?.Bitmap;
+    public virtual Bitmap? Bitmap => playerService?.Track?.Bitmap;
 
-    public virtual string Counter => playerService?.Track?.Counter > 0
-        ? $"({playerService.Track.Counter})"
-        : default;
+    public virtual string? Counter => GetCounter();
 
     public DelegateCommand ExecuteCommand { get; }
 
@@ -133,7 +134,7 @@ public class PlayerViewModel
 
     public bool HasStack => playerService?.HasStack == true;
 
-    public virtual string Info => playerService?.Track?.Info;
+    public virtual string? Info => playerService?.Track?.Info;
 
     public virtual bool IsActive => playerService?.IsActive == true;
 
@@ -156,15 +157,15 @@ public class PlayerViewModel
     }
 
     // Number of the assigned MIDI key, the complete text is the tooltip
-    public string MidiNumber => HasMidi
-        ? playerService.Key.Number.ToString()
+    public string? MidiNumber => HasMidi
+        ? playerService?.Key.Number.ToString()
         : default;
 
-    public string MidiText => playerService?.Key.GetText();
+    public string? MidiText => playerService?.Key.GetText();
 
     public double? Progress => playerService?.Progress;
 
-    public virtual string Remaining => playerService?.Remaining?.ToString(Constants.FormatDuration);
+    public virtual string? Remaining => playerService?.Remaining?.ToString(Constants.FormatDuration);
 
     public DelegateCommand ShowSettingsCommand { get; }
 
@@ -180,7 +181,7 @@ public class PlayerViewModel
     #region Internal Methods
 
     // The player moved into another tab or grid, its content stays
-    internal void SetParent(GridViewModel parent)
+    internal void SetParent(GridViewModel? parent)
     {
         this.parent = parent;
     }
@@ -248,23 +249,32 @@ public class PlayerViewModel
         }
     }
 
+    private string? GetCounter()
+    {
+        var counter = playerService?.Track?.Counter ?? 0;
+
+        return counter > 0
+            ? $"({counter})"
+            : default;
+    }
+
     private void ShowContent()
     {
-        if (player.PlayerService != default)
+        if (player is { PlayerService: not null })
         {
             eventAggregator?.GetEvent<PlayerVisibleEvent>().Publish(
                 payload: player);
 
-            panelService.Activate<IStackService>();
+            panelService?.Activate<IStackService>();
         }
     }
 
     // One pane for all definitions, it keeps the tab which was shown last
     private void ShowSettings()
     {
-        if (IsSettingsVisible || player.PlayerService == default)
+        if (IsSettingsVisible || player?.PlayerService == default)
         {
-            panelService.Deactivate<IPlayerService>();
+            panelService?.Deactivate<IPlayerService>();
 
             eventAggregator?.GetEvent<PlayerVisibleEvent>().Publish(
                 payload: default);
@@ -274,7 +284,7 @@ public class PlayerViewModel
             eventAggregator?.GetEvent<PlayerVisibleEvent>().Publish(
                 payload: player);
 
-            panelService.Activate<IPlayerService>();
+            panelService?.Activate<IPlayerService>();
         }
     }
 
@@ -321,7 +331,7 @@ public class PlayerViewModel
 
     private void UpdatePanelButtons()
     {
-        if (!panelService.IsVisible<IPlayerService>())
+        if (panelService?.IsVisible<IPlayerService>() != true)
         {
             IsSettingsVisible = false;
         }

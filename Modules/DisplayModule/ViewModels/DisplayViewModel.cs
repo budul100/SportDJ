@@ -19,30 +19,30 @@ public class DisplayViewModel
     #region Private Fields
 
     private readonly DispatcherTimer clockTimer;
-    private readonly IEventAggregator eventAggregator;
-    private readonly IKeyboardService keyboardService;
-    private readonly IMixerService mixerService;
+    private readonly IEventAggregator? eventAggregator;
+    private readonly IKeyboardService? keyboardService;
+    private readonly IMixerService? mixerService;
     private readonly IPanelService panelService;
     private readonly IStorageService<Session> sessionService;
-    private readonly IStorageService<Set> settingsService;
+    private readonly IStorageService<Set>? settingsService;
 
-    private Bitmap bitmap;
-    private string content;
+    private Bitmap? bitmap;
+    private string? content;
     private bool isDisposed;
     private bool isEnding;
     private bool isPlaying;
     private bool isSettingsLoading;
-    private string lastWindowState;
+    private string? lastWindowState;
     private double? progress;
-    private string remaining;
+    private string? remaining;
 
     #endregion Private Fields
 
     #region Public Constructors
 
-    public DisplayViewModel(IContainerProvider containerProvider,
-        IEventAggregator eventAggregator, IPanelService panelService, IStorageService<Set> settingsService,
-        IStorageService<Session> sessionService, IKeyboardService keyboardService)
+    public DisplayViewModel(IContainerProvider? containerProvider,
+        IEventAggregator? eventAggregator, IPanelService panelService, IStorageService<Set>? settingsService,
+        IStorageService<Session> sessionService, IKeyboardService? keyboardService)
     {
         this.eventAggregator = eventAggregator;
         this.keyboardService = keyboardService;
@@ -95,13 +95,13 @@ public class DisplayViewModel
     // An instance property, because the change is raised by the instance
     public static string Clock => DateTime.Now.ToString(Constants.FormatClock);
 
-    public Bitmap Bitmap
+    public Bitmap? Bitmap
     {
         get { return bitmap; }
         set { SetProperty(ref bitmap, value); }
     }
 
-    public string Content
+    public string? Content
     {
         get { return content; }
         set { SetProperty(ref content, value); }
@@ -135,7 +135,7 @@ public class DisplayViewModel
         set { SetProperty(ref progress, value); }
     }
 
-    public string Remaining
+    public string? Remaining
     {
         get { return remaining; }
         set { SetProperty(ref remaining, value); }
@@ -169,7 +169,7 @@ public class DisplayViewModel
 
                 RaisePropertyChanged(nameof(ShowFullscreen));
 
-                eventAggregator.GetEvent<SettingsUpdatedEvent<Session>>().Publish();
+                eventAggregator?.GetEvent<SettingsUpdatedEvent<Session>>().Publish();
             }
         }
     }
@@ -285,16 +285,20 @@ public class DisplayViewModel
 
     private void UpdateDisplay()
     {
-        if (mixerService.Track != default
-            && mixerService.IsPlaying)
-        {
-            Content = mixerService.Track?.Info;
-            IsPlaying = mixerService.IsPlaying;
-            IsEnding = mixerService.IsEnding;
+        var mixer = mixerService;
+        var track = mixer?.Track;
 
-            Bitmap = mixerService.Track?.Bitmap;
-            Remaining = mixerService.Remaining?.ToString(Constants.FormatDuration);
-            Progress = mixerService.Progress;
+        if (mixer != default
+            && track != default
+            && mixer.IsPlaying)
+        {
+            Content = track.Info;
+            IsPlaying = mixer.IsPlaying;
+            IsEnding = mixer.IsEnding;
+
+            Bitmap = track.Bitmap;
+            Remaining = mixer.Remaining?.ToString(Constants.FormatDuration);
+            Progress = mixer.Progress;
         }
         else
         {

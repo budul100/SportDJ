@@ -21,7 +21,7 @@ public class SettingsViewModel
     private const string NoKey = "None";
     private const string Titel = "Settings";
 
-    private Player player;
+    private Player? player;
 
     #endregion Private Fields
 
@@ -64,7 +64,7 @@ public class SettingsViewModel
 
     public ColorOptionViewModel[] Colors { get; }
 
-    public Player Current => player;
+    public Player? Current => player;
 
     public bool HasKey => !IsListeningKeyboard
         && !string.IsNullOrWhiteSpace(KeyCode);
@@ -105,7 +105,7 @@ public class SettingsViewModel
         ? KeyboardHint
         : NoKey;
 
-    public string KeyCode => Service?.KeyCode;
+    public string? KeyCode => Service?.KeyCode;
 
     public DelegateCommand ListenKeyboardCommand { get; }
 
@@ -115,7 +115,7 @@ public class SettingsViewModel
         ? MidiHint
         : Service?.Key.GetText() ?? NoKey;
 
-    public string Name
+    public string? Name
     {
         get => Service?.Name;
 
@@ -136,7 +136,7 @@ public class SettingsViewModel
 
     #region Private Properties
 
-    private IPlayerService Service => player?.PlayerService;
+    private IPlayerService? Service => player?.PlayerService;
 
     #endregion Private Properties
 
@@ -154,7 +154,7 @@ public class SettingsViewModel
         RaisePropertyChanged(nameof(Name));
     }
 
-    public void Set(Player player)
+    public void Set(Player? player)
     {
         if (this.player != player)
         {
@@ -228,7 +228,7 @@ public class SettingsViewModel
     {
         if (Service?.IsListeningKeyboard == true)
         {
-            Service.CancelListening();
+            Service?.CancelListening();
         }
         else
         {
@@ -240,7 +240,7 @@ public class SettingsViewModel
     {
         if (Service?.IsListeningMidi == true)
         {
-            Service.CancelListening();
+            Service?.CancelListening();
         }
         else if (Service != default)
         {

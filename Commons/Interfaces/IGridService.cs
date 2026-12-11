@@ -46,9 +46,9 @@ public interface IGridService
 
     Task RemoveGridAsync(Grid grid);
 
-    void SetKeyCode(Grid grid, string keyCode);
+    void SetKeyCode(Grid grid, string? keyCode);
 
-    void SetName(Grid grid, string name);
+    void SetName(Grid grid, string? name);
 
     #endregion Public Methods
 }

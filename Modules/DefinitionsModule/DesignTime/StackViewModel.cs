@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using SportDJ.Commons.Models.Contents;
 
 namespace SportDJ.Modules.DefinitionsModule.DesignTime;
@@ -9,7 +9,7 @@ public class StackViewModel
     #region Public Constructors
 
     public StackViewModel()
-        : base(eventAggregator: default, dialogService: default)
+        : base(eventAggregator: default, dialogService: null!) // Design time has no services
     {
         var random = new Random();
 
@@ -26,7 +26,7 @@ public class StackViewModel
 
             var entry = new Entry(
                 track: track,
-                selector: default);
+                selector: _ => { });
 
             Entries.Add(entry);
         }

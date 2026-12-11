@@ -36,7 +36,7 @@ public class GridViewModel
     #region Public Properties
 
     // The base implementation needs a model, which does not exist at design time
-    public override string Name { get; set; } = "Group";
+    public override string? Name { get; set; } = "Group";
 
     #endregion Public Properties
 }

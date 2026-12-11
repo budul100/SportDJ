@@ -22,16 +22,16 @@ public class StackViewModel
     private readonly IDialogService dialogService;
 
     private bool autoScroll;
-    private Entry entry;
+    private Entry? entry;
     private bool isSettingActive = false;
     private bool isUpdating = false;
-    private Player player;
+    private Player? player;
 
     #endregion Private Fields
 
     #region Public Constructors
 
-    public StackViewModel(IEventAggregator eventAggregator, IDialogService dialogService)
+    public StackViewModel(IEventAggregator? eventAggregator, IDialogService dialogService)
     {
         EventAggregator = eventAggregator;
 
@@ -73,7 +73,7 @@ public class StackViewModel
 
     public ObservableCollection<Entry> Entries { get; private set; } = [];
 
-    public Entry Entry
+    public Entry? Entry
     {
         get => entry;
 
@@ -99,7 +99,7 @@ public class StackViewModel
         }
     }
 
-    public IEventAggregator EventAggregator { get; }
+    public IEventAggregator? EventAggregator { get; }
 
     public bool IsActive => player != default;
 
@@ -119,7 +119,7 @@ public class StackViewModel
 
     #region Public Methods
 
-    public void Set(Player player)
+    public void Set(Player? player)
     {
         if (this.player != player)
         {

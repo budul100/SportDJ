@@ -21,10 +21,10 @@ public class LayoutViewModel
 
     private readonly IGridService gridService;
 
-    private Cell cell;
+    private Cell? cell;
     private bool resetPending;
-    private GroupOption selectedTarget;
-    private Grid tab;
+    private GroupOption? selectedTarget;
+    private Grid? tab;
 
     #endregion Private Fields
 
@@ -35,19 +35,43 @@ public class LayoutViewModel
         this.gridService = gridService;
 
         AddCellCommand = new DelegateCommand<OrientationType>(
-            executeMethod: o => gridService?.AddPlayer(cell, o));
+            executeMethod: o =>
+            {
+                if (cell != default)
+                {
+                    gridService?.AddPlayer(cell, o);
+                }
+            });
 
         MoveCellCommand = new DelegateCommand<OrientationType>(
-            executeMethod: o => gridService?.MoveCell(cell, o));
+            executeMethod: o =>
+            {
+                if (cell != default)
+                {
+                    gridService?.MoveCell(cell, o);
+                }
+            });
 
         ConfirmGroupCommand = new DelegateCommand(
             executeMethod: async () => await ConfirmGroupAsync());
 
         AddTabCommand = new DelegateCommand<OrientationType>(
-            executeMethod: o => gridService?.AddGrid(tab, o));
+            executeMethod: o =>
+            {
+                if (tab != default)
+                {
+                    gridService?.AddGrid(tab, o);
+                }
+            });
 
         MoveTabCommand = new DelegateCommand<OrientationType>(
-            executeMethod: o => gridService?.MoveGrid(tab, o));
+            executeMethod: o =>
+            {
+                if (tab != default)
+                {
+                    gridService?.MoveGrid(tab, o);
+                }
+            });
 
         RemoveCellCommand = new DelegateCommand(
             executeMethod: async () => await RemoveCellAsync());
@@ -119,7 +143,7 @@ public class LayoutViewModel
     // Removes the tab with all of its players, only for tabs
     public DelegateCommand RemoveTabCommand { get; }
 
-    public GroupOption SelectedTarget
+    public GroupOption? SelectedTarget
     {
         get => selectedTarget;
 
@@ -144,7 +168,7 @@ public class LayoutViewModel
     #region Private Properties
 
     // The group of the tab or of the tab of the player, empty for a player outside of a group
-    private Group CurrentGroup => tab != default
+    private Group? CurrentGroup => tab != default
         ? tab.Group
         : (cell as Player)?.Grid?.Group;
 
@@ -244,7 +268,7 @@ public class LayoutViewModel
                 {
                     gridService.MoveOutOfGroup(tab);
                 }
-                else
+                else if (target.Group != default)
                 {
                     gridService.MoveIntoGroup(tab, target.Group);
                 }
@@ -255,7 +279,7 @@ public class LayoutViewModel
                 {
                     await gridService.GroupAsync(player);
                 }
-                else
+                else if (target.Group != default)
                 {
                     gridService.MoveIntoGroup(player, target.Group);
                 }

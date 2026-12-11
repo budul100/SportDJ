@@ -291,7 +291,7 @@ public class Service
         }
     }
 
-    public void SetKeyCode(Grid grid, string keyCode)
+    public void SetKeyCode(Grid grid, string? keyCode)
     {
         if (grid != default
             && grid.KeyCode != keyCode)
@@ -304,7 +304,7 @@ public class Service
         }
     }
 
-    public void SetName(Grid grid, string name)
+    public void SetName(Grid grid, string? name)
     {
         var trimmed = name?.Trim();
 

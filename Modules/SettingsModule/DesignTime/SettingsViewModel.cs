@@ -1,4 +1,4 @@
-﻿namespace SportDJ.Modules.SettingsModule.DesignTime;
+namespace SportDJ.Modules.SettingsModule.DesignTime;
 
 public class SettingsViewModel
     : ViewModels.SettingsViewModel
@@ -6,8 +6,8 @@ public class SettingsViewModel
     #region Public Constructors
 
     public SettingsViewModel()
-        : base(containerProvider: default, eventAggregator: default, dialogService: default, panelService: default,
-               settingsService: default, sessionService: default, controllerService: default)
+        : base(containerProvider: default, eventAggregator: default, dialogService: null!, panelService: null!,
+               settingsService: null!, sessionService: null!, controllerService: null!) // Design time has no services
     { }
 
     #endregion Public Constructors

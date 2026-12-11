@@ -16,7 +16,7 @@ public class CanvasViewModel
     private readonly IContainerProvider containerProvider;
     private readonly IGridService gridService;
 
-    private GridViewModel grid;
+    private GridViewModel? grid;
 
     #endregion Private Fields
 

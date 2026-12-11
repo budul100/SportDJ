@@ -9,7 +9,7 @@ public class SearchViewModel
 {
     #region Private Fields
 
-    private string search;
+    private string? search;
 
     #endregion Private Fields
 
@@ -33,7 +33,7 @@ public class SearchViewModel
 
     public ObservableCollection<Entry> Entries { get; } = [];
 
-    public string Search
+    public string? Search
     {
         get => search;
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Data;
@@ -43,7 +43,7 @@ public class PointerCaptureBehavior
 
     private const int HoldDurationDefault = 400;
 
-    private DispatcherTimer holdTimer;
+    private DispatcherTimer? holdTimer;
     private bool isHolding;
     private bool wasPressed;
 
@@ -129,14 +129,14 @@ public class PointerCaptureBehavior
 
     #region Private Methods
 
-    private void OnHoldTimerElapsed(object sender, EventArgs e)
+    private void OnHoldTimerElapsed(object? sender, EventArgs e)
     {
         StopHoldTimer();
 
         isHolding = true;
     }
 
-    private void OnPointerPressed(object sender, PointerPressedEventArgs e)
+    private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (AssociatedObject == null) return;
 
@@ -161,7 +161,7 @@ public class PointerCaptureBehavior
         e.Handled = true;
     }
 
-    private void OnPointerReleased(object sender, PointerReleasedEventArgs e)
+    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         if (AssociatedObject == null || e.Pointer.Captured != AssociatedObject) return;
 

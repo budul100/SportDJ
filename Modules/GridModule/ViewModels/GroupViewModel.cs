@@ -14,16 +14,16 @@ public class GroupViewModel
     #region Private Fields
 
     private readonly ViewModelCache cache;
-    private readonly Group group;
+    private readonly Group? group;
 
-    private GridViewModel parent;
-    private GridViewModel selected;
+    private GridViewModel? parent;
+    private GridViewModel? selected;
 
     #endregion Private Fields
 
     #region Public Constructors
 
-    public GroupViewModel(IContainerProvider containerProvider, Group group, GridViewModel parent, bool isOnCanvas)
+    public GroupViewModel(IContainerProvider? containerProvider, Group? group, GridViewModel? parent, bool isOnCanvas)
         : this(
             containerProvider: containerProvider,
             cache: new ViewModelCache(),
@@ -36,8 +36,8 @@ public class GroupViewModel
 
     #region Internal Constructors
 
-    internal GroupViewModel(IContainerProvider containerProvider, ViewModelCache cache, Group group,
-        GridViewModel parent, bool isOnCanvas)
+    internal GroupViewModel(IContainerProvider? containerProvider, ViewModelCache cache, Group? group,
+        GridViewModel? parent, bool isOnCanvas)
         : base(containerProvider: containerProvider, element: group)
     {
         this.cache = cache;
@@ -83,7 +83,7 @@ public class GroupViewModel
 
     public int Rows { get; private set; }
 
-    public GridViewModel Selected
+    public GridViewModel? Selected
     {
         get { return selected; }
         set
@@ -107,7 +107,7 @@ public class GroupViewModel
 
     #region Internal Methods
 
-    internal void SetParent(GridViewModel parent)
+    internal void SetParent(GridViewModel? parent)
     {
         this.parent = parent;
     }
@@ -128,7 +128,8 @@ public class GroupViewModel
         Rows = 1;
         Columns = 1;
 
-        if (group?.Grids?.Count > 0)
+        if (group != default
+            && group.Grids.Count > 0)
         {
             foreach (var grid in group.Grids.ToArray())
             {

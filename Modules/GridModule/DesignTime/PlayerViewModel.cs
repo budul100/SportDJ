@@ -25,7 +25,7 @@ public class PlayerViewModel(string name, int row, int column, string title = "T
 
     #region Public Properties
 
-    public override Bitmap Bitmap { get; } = LoadSample();
+    public override Bitmap? Bitmap { get; } = LoadSample();
 
     public override int Column => column;
 
@@ -37,7 +37,7 @@ public class PlayerViewModel(string name, int row, int column, string title = "T
 
     public override bool IsPlaying { get; } = name.EndsWith("00");
 
-    public override string Name { get; set; } = name;
+    public override string? Name { get; set; } = name;
 
     public override string Remaining => remaining.ToString(Constants.FormatDuration);
 
@@ -47,7 +47,7 @@ public class PlayerViewModel(string name, int row, int column, string title = "T
 
     #region Private Methods
 
-    private static Bitmap LoadSample()
+    private static Bitmap? LoadSample()
     {
         // Relative to the application directory instead of the working directory,
         // and without exception if the sample is missing

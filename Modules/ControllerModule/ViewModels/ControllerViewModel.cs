@@ -16,26 +16,26 @@ public class ControllerViewModel
 {
     #region Private Fields
 
-    private readonly IEventAggregator eventAggregator;
-    private readonly IKeyboardService keyboardService;
-    private readonly IMixerService mixerService;
-    private readonly IEnumerable<IMonitorService> monitorServices;
-    private readonly IOutputService outputLiveService;
-    private readonly IPanelService panelService;
+    private readonly IEventAggregator? eventAggregator;
+    private readonly IKeyboardService? keyboardService;
+    private readonly IMixerService? mixerService;
+    private readonly IEnumerable<IMonitorService>? monitorServices;
+    private readonly IOutputService? outputLiveService;
+    private readonly IPanelService? panelService;
 
     private bool isLoweredRequested;
     private bool isSettingsVisible;
     private bool isVolumePressed;
-    private Options options;
+    private Options? options;
 
     #endregion Private Fields
 
     #region Public Constructors
 
-    public ControllerViewModel(IContainerProvider containerProvider,
-        IEventAggregator eventAggregator,
-        IStorageService<Set> settingsService, IEnumerable<IMonitorService> monitoringServices,
-        IPanelService panelService, IKeyboardService keyboardService)
+    public ControllerViewModel(IContainerProvider? containerProvider,
+        IEventAggregator? eventAggregator,
+        IStorageService<Set>? settingsService, IEnumerable<IMonitorService>? monitoringServices,
+        IPanelService? panelService, IKeyboardService? keyboardService)
     {
         this.eventAggregator = eventAggregator;
         this.keyboardService = keyboardService;
@@ -193,9 +193,9 @@ public class ControllerViewModel
         set => SetProperty(ref isVolumePressed, value);
     }
 
-    public string KeyCodePauseOutput => options?.KeyCodeOutputPause;
+    public string? KeyCodePauseOutput => options?.KeyCodeOutputPause;
 
-    public string KeyCodeTalkVolume => options?.KeyCodeVolumeTalk;
+    public string? KeyCodeTalkVolume => options?.KeyCodeVolumeTalk;
 
     public DelegateCommand LoopCommand { get; }
 

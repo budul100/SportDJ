@@ -253,7 +253,7 @@ public class DefinitionsViewModel
         }
     }
 
-    private void SetPlayer(Player player)
+    private void SetPlayer(Player? player)
     {
         // Closing publishes no player
         if (player != default)

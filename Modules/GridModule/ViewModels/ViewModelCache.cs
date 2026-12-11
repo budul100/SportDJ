@@ -86,7 +86,7 @@ internal sealed class ViewModelCache
         }
     }
 
-    public T Get<T>(object model)
+    public T? Get<T>(object model)
         where T : CellViewModel
     {
         return entries.TryGetValue(

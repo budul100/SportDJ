@@ -11,7 +11,7 @@ public class DisplayViewModel
 
     public DisplayViewModel()
         : base(containerProvider: default, eventAggregator: default,
-              panelService: default, settingsService: default, sessionService: default, keyboardService: default)
+              panelService: null!, settingsService: default, sessionService: null!, keyboardService: default) // Design time has no services
     {
         Content = "Example - Example";
         Remaining = "00:05.3";
@@ -24,7 +24,7 @@ public class DisplayViewModel
 
     #region Private Methods
 
-    private static Bitmap LoadSample()
+    private static Bitmap? LoadSample()
     {
         // Relative to the application directory instead of the working directory,
         // and without exception if the sample is missing

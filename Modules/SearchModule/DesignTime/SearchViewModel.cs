@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using SportDJ.Commons.Models.Contents;
 
 namespace SportDJ.Modules.SearchModule.DesignTime;
@@ -26,7 +26,7 @@ public class SearchViewModel
 
             var entry = new Entry(
                 track: track,
-                selector: default);
+                selector: _ => { });
 
             Entries.Add(entry);
         }
