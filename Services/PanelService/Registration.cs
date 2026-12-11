@@ -4,17 +4,17 @@ using SportDJ.Commons.Enums;
 
 namespace SportDJ.Services.PanelService;
 
-internal sealed class Registration(PanelType type, Func<Control> viewFactory, Action action)
+internal sealed class Registration(PanelType type, Func<Control> viewFactory, Action? action)
 {
     #region Private Fields
 
-    private Control view;
+    private Control? view;
 
     #endregion Private Fields
 
     #region Public Properties
 
-    public Action Action { get; } = action;
+    public Action? Action { get; } = action;
 
     public PanelType Type { get; } = type;
 

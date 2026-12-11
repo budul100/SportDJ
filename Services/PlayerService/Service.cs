@@ -43,11 +43,14 @@ public class Service
     private volatile bool isDisposed;
     private bool isListeningMidi;
     private volatile bool isStackLoading;
-    private CancellationTokenSource midiSource;
+    private CancellationTokenSource? midiSource;
     private MixerType mixerType;
-    private Player player;
-    private ISignalService signalService;
-    private IStorageFolder startLocation;
+
+    // Set by Initialize, which the owner calls before the service is used
+    private Player player = null!;
+
+    private ISignalService? signalService;
+    private IStorageFolder? startLocation;
 
     #endregion Private Fields
 
@@ -212,7 +215,7 @@ public class Service
 
     public Key Key => player?.Key ?? default;
 
-    public string KeyCode
+    public string? KeyCode
     {
         get => player?.KeyCode;
 
@@ -230,7 +233,7 @@ public class Service
         }
     }
 
-    public string Name
+    public string? Name
     {
         get => player?.Name;
 
@@ -275,7 +278,7 @@ public class Service
         }
     }
 
-    public Track Track => stackService.Track;
+    public Track? Track => stackService.Track;
 
     #endregion Public Properties
 
@@ -320,16 +323,17 @@ public class Service
 
     public void Execute()
     {
-        if (IsAvailable)
+        if (IsAvailable
+            && signalService is { } signal)
         {
-            if (signalService.State == StateType.Play)
+            if (signal.State == StateType.Play)
             {
-                signalService.Pause();
+                signal.Pause();
             }
-            else if (signalService.State != StateType.Stop
+            else if (signal.State != StateType.Stop
                 && IsOutputActive())
             {
-                signalService.Start();
+                signal.Start();
             }
         }
     }
@@ -518,7 +522,7 @@ public class Service
 
     #region Private Methods
 
-    private void AddSubscription(SubscriptionToken subscription)
+    private void AddSubscription(SubscriptionToken? subscription)
     {
         if (subscription != default)
         {
@@ -607,7 +611,7 @@ public class Service
                 ? MixerType.Overlay
                 : MixerType.Base;
 
-            var mixerService = containerProvider?.Resolve<IMixerService>(
+            var mixerService = containerProvider.Resolve<IMixerService>(
                 name: mixerType.ToString());
 
             if (mixerService.IsInitialized)
@@ -621,7 +625,7 @@ public class Service
                     silentService.End();
                 }
 
-                signalService = mixerService?.Add(stackService.Track);
+                signalService = mixerService.Add(stackService.Track);
 
                 UpdateDuration();
 
@@ -874,8 +878,9 @@ public class Service
         if (remaining?.Ticks > 0)
         {
             Remaining = remaining.Value;
-            Progress = signalService?.Track == stackService.Track
-                ? signalService.Progress
+            Progress = signalService is { } signal
+                && signal.Track == stackService.Track
+                ? signal.Progress
                 : default;
         }
         else

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RegexExtensions;
@@ -11,7 +11,7 @@ internal static class ProfileExtensions
 {
     #region Public Methods
 
-    public static Profile GetProfile(this IEnumerable<Profile> profiles, Controller controller)
+    public static Profile? GetProfile(this IEnumerable<Profile> profiles, Controller controller)
     {
         var result = profiles
             .Where(p => controller.Name.IsMatchOrEmptyPattern(p?.Match?.ProductNameIncluded)

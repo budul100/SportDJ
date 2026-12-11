@@ -79,7 +79,7 @@ public class Service
         GC.SuppressFinalize(this);
     }
 
-    public IEnumerable<Track> Get(IEnumerable<string> paths)
+    public IEnumerable<Track> Get(IEnumerable<string>? paths)
     {
         var filePaths = GetFiles(paths)
             .Select(Path.GetFullPath).ToArray();
@@ -123,7 +123,7 @@ public class Service
         eventAggregator.GetEvent<TrackUpdatedEvent>().Publish(track);
     }
 
-    public IEnumerable<Track> Search(string search)
+    public IEnumerable<Track>? Search(string? search)
     {
         var result = default(IEnumerable<Track>);
 
@@ -145,14 +145,15 @@ public class Service
 
         var register = track.Registers.LastOrDefault();
 
-        if (register.Start != default
+        if (register != default
+            && register.Start != default
             && register.End == default)
         {
             register.End = DateTime.Now;
         }
     }
 
-    public void Update(Track track)
+    public void Update(Track? track)
     {
         if (track != default)
         {
@@ -206,11 +207,11 @@ public class Service
         pending.Release();
     }
 
-    private IEnumerable<string> GetFiles(IEnumerable<string> paths)
+    private IEnumerable<string> GetFiles(IEnumerable<string>? paths)
     {
         if (paths?.Any() == true)
         {
-            var relevants = paths?
+            var relevants = paths
                 .Where(p => !string.IsNullOrWhiteSpace(p)).ToArray();
 
             foreach (var relevant in relevants)
@@ -221,7 +222,7 @@ public class Service
                     yield return relevant;
                 }
 
-                var filePaths = default(IEnumerable<string>);
+                var filePaths = default(IEnumerable<string>?);
 
                 if (File.Exists(relevant)
                     && formatsPlaylist.Any(f => f.IsValidExtension(Path.GetExtension(relevant))))
@@ -257,7 +258,7 @@ public class Service
         foreach (var entry in ReadPlaylistEntries(playlistPath))
         {
             var path = !string.IsNullOrWhiteSpace(entry) && !Path.IsPathRooted(entry)
-                ? Path.GetFullPath(Path.Combine(folder, entry))
+                ? Path.GetFullPath(Path.Combine(folder ?? string.Empty, entry))
                 : entry;
 
             if (File.Exists(path)
@@ -274,7 +275,7 @@ public class Service
         return result;
     }
 
-    private Track GetTrack(string path)
+    private Track? GetTrack(string path)
     {
         var result = default(Track);
 
@@ -310,37 +311,37 @@ public class Service
     private void ProcessNext()
     {
         if (!activeUpdates.IsEmpty
-            && activeUpdates.TryDequeue(out Track activeUpdate))
+            && activeUpdates.TryDequeue(out var activeUpdate))
         {
             UpdateTrack(activeUpdate);
         }
         else if (!activeRenders.IsEmpty
-            && activeRenders.TryDequeue(out Track activeRender))
+            && activeRenders.TryDequeue(out var activeRender))
         {
             RenderTrack(activeRender);
         }
         else if (!loadedUpdates.IsEmpty
-            && loadedUpdates.TryDequeue(out Track loadedUpdate))
+            && loadedUpdates.TryDequeue(out var loadedUpdate))
         {
             UpdateTrack(loadedUpdate);
         }
         else if (!loadedTrims.IsEmpty
-            && loadedTrims.TryDequeue(out Track loadedTrim))
+            && loadedTrims.TryDequeue(out var loadedTrim))
         {
             TrimTrack(loadedTrim);
         }
         else if (!otherUpdates.IsEmpty
-            && otherUpdates.TryDequeue(out Track otherUpdate))
+            && otherUpdates.TryDequeue(out var otherUpdate))
         {
             UpdateTrack(otherUpdate);
         }
         else if (!loadedRenders.IsEmpty
-            && loadedRenders.TryDequeue(out Track loadedRender))
+            && loadedRenders.TryDequeue(out var loadedRender))
         {
             RenderTrack(loadedRender);
         }
         else if (!otherTrims.IsEmpty
-            && otherTrims.TryDequeue(out Track otherTrim))
+            && otherTrims.TryDequeue(out var otherTrim))
         {
             TrimTrack(otherTrim);
         }

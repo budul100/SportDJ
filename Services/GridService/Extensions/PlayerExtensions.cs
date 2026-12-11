@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using SportDJ.Commons.Models.Structure;
 
@@ -13,7 +14,8 @@ internal static class PlayerExtensions
     /// </summary>
     public static Grid MoveToGroup(this Player player, Group group)
     {
-        var source = player.Grid;
+        var source = player.Grid
+            ?? throw new InvalidOperationException("The player is not part of a grid.");
 
         var tab = group.Add(
             anchor: group.Grids.LastOrDefault());
@@ -37,19 +39,22 @@ internal static class PlayerExtensions
 
     public static void ToGroup(this Player player)
     {
+        var grid = player.Grid
+            ?? throw new InvalidOperationException("The player is not part of a grid.");
+
         var group = new Group
         {
             Column = player.Column,
             Row = player.Row,
-            Grid = player.Grid,
+            Grid = grid,
         };
 
-        player.Grid.Cells.Add(group);
+        grid.Cells.Add(group);
 
         var tab = group.Add();
 
         tab.Cells.Add(player);
-        player.Grid.Cells.Remove(player);
+        grid.Cells.Remove(player);
 
         player.Grid = tab;
     }

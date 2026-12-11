@@ -8,7 +8,7 @@ public interface IGridService
 {
     #region Public Properties
 
-    Grid Grid { get; }
+    Grid? Grid { get; }
 
     #endregion Public Properties
 

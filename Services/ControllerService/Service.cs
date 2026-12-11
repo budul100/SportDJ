@@ -36,17 +36,17 @@ public partial class Service
     private readonly ConcurrentDictionary<Key, (StrokeType Type, Action Action)> keyStrokes = [];
     private readonly IStorageService<Session> sessionService;
 
-    private string activeControllerId;
+    private string? activeControllerId;
     private IReadOnlyDictionary<PlayerColorType, int> colors = new Dictionary<PlayerColorType, int>();
 
     private IEnumerable<Controller> controllers = [];
     private bool isDisposed;
-    private TaskCompletionSource<Key> listenerTcs;
-    private MidiIn midiIn;
-    private MidiOut midiOut;
+    private TaskCompletionSource<Key>? listenerTcs;
+    private MidiIn? midiIn;
+    private MidiOut? midiOut;
     private IEnumerable<Profile> profiles = [];
-    private byte[] sysExFinal;
-    private byte[] sysExInit;
+    private byte[]? sysExFinal;
+    private byte[]? sysExInit;
 
     #endregion Private Fields
 
@@ -73,9 +73,9 @@ public partial class Service
 
     #region Public Properties
 
-    public Controller Controller { get; private set; }
+    public Controller? Controller { get; private set; }
 
-    public string ControllerId => activeControllerId
+    public string? ControllerId => activeControllerId
         ?? sessionService?.Contents?.ControllerId;
 
     public IEnumerable<Controller> Controllers
@@ -181,7 +181,7 @@ public partial class Service
         keyStrokes[key] = (Type: strokeType, Action: action);
     }
 
-    public void Set(string name)
+    public void Set(string? name)
     {
         var controller = default(Controller);
 
@@ -259,7 +259,7 @@ public partial class Service
     private static partial System.Text.RegularExpressions.Regex DuplicatePrefixRegex();
 
     // Windows numbers devices of the same name ("2- Name"), which must not change the identity in the settings
-    private static string GetControllerId(Controller controller, Profile profile)
+    private static string GetControllerId(Controller controller, Profile? profile)
     {
         return profile?.Name
             ?? duplicatePrefix.Replace(controller.Name, string.Empty);
@@ -410,7 +410,7 @@ public partial class Service
         }
     }
 
-    private void OnMessageReceived(object sender, MidiInMessageEventArgs e)
+    private void OnMessageReceived(object? sender, MidiInMessageEventArgs e)
     {
         if (e.MidiEvent is MidiEvent midiOnEvent
             && midiOnEvent.CommandCode == MidiCommandCode.NoteOn
@@ -458,7 +458,7 @@ public partial class Service
         }
     }
 
-    private void SetController(Controller controller)
+    private void SetController(Controller? controller)
     {
         if (controller != default)
         {

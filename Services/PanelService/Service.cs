@@ -75,7 +75,7 @@ public class Service(IEventAggregator eventAggregator)
         }
     }
 
-    public Control GetView(PanelType type)
+    public Control? GetView(PanelType type)
     {
         return activeViews.TryGetValue(
             key: type,
@@ -126,7 +126,7 @@ public class Service(IEventAggregator eventAggregator)
         }
     }
 
-    public void Register<TService>(PanelType type, Control view, Action action = default)
+    public void Register<TService>(PanelType type, Control view, Action? action = default)
     {
         registrations[typeof(TService)] = new Registration(
             type: type,
@@ -134,7 +134,7 @@ public class Service(IEventAggregator eventAggregator)
             action: action);
     }
 
-    public void Register<TService>(PanelType type, Func<Control> viewFactory, Action action = default)
+    public void Register<TService>(PanelType type, Func<Control> viewFactory, Action? action = default)
     {
         registrations[typeof(TService)] = new Registration(
             type: type,

@@ -14,7 +14,7 @@ public interface IPanelService
 
     void Deactivate(PanelType type);
 
-    Control GetView(PanelType type);
+    Control? GetView(PanelType type);
 
     bool IsVisible(PanelType type);
 

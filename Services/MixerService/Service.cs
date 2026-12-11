@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using NAudio.Wave;
@@ -30,10 +31,10 @@ public class Service
     private readonly HashSet<ISignalService> signalServices = [];
 
     private bool isDisposed;
-    private MixingProvider mixingProvider;
-    private FadingProvider outputProvider;
+    private MixingProvider? mixingProvider;
+    private FadingProvider? outputProvider;
     private bool signalsCanOverlap;
-    private ISignalService signalService;
+    private ISignalService? signalService;
 
     #endregion Private Fields
 
@@ -88,7 +89,7 @@ public class Service
 
     public bool IsPlaying { get; private set; }
 
-    public ISampleProvider Output => outputProvider;
+    public ISampleProvider? Output => outputProvider;
 
     public TimeSpan? Position => signalService?.Current;
 
@@ -96,7 +97,7 @@ public class Service
 
     public TimeSpan? Remaining => signalService?.Remaining;
 
-    public Track Track => signalService?.Track;
+    public Track? Track => signalService?.Track;
 
     public MixerType Type { get; private set; }
 
@@ -125,11 +126,14 @@ public class Service
         signalService?.ActivateLoop();
     }
 
-    public ISignalService Add(Track track)
+    public ISignalService? Add(Track? track)
     {
         var result = default(ISignalService);
 
-        if (track?.IsSilent == false)
+        // Without an initialized mixer there is nothing to add the signal to
+        if (track?.IsSilent == false
+            && outputProvider != default
+            && mixingProvider != default)
         {
             result = containerProvider.Resolve<ISignalService>();
 
@@ -260,11 +264,11 @@ public class Service
 
                 eventAggregator.GetEvent<MixerEndedEvent>().Publish(this);
 
-                mixingProvider.Dispose();
+                mixingProvider?.Dispose();
 
                 GetSignalServices().OnEach(s => s.Dispose());
 
-                outputProvider.Dispose();
+                outputProvider?.Dispose();
             }
 
             isDisposed = true;
@@ -304,7 +308,7 @@ public class Service
         }
     }
 
-    private void OnFadingEnded(object sender, EventArgs e)
+    private void OnFadingEnded(object? sender, EventArgs e)
     {
         if (sender is FadingProvider fadingProvider
             && fadingProvider.IsSilent)
@@ -422,19 +426,21 @@ public class Service
                 value: out fadingProvider);
         }
 
-        if (hasFading)
+        if (hasFading
+            && fadingProvider != default)
         {
             fadingProvider.FadingEndedEvent -= OnFadingEnded;
 
-            mixingProvider.Remove(fadingProvider);
+            mixingProvider?.Remove(fadingProvider);
         }
         else if (signalService.Output != default)
         {
-            mixingProvider.Remove(signalService.Output);
+            mixingProvider?.Remove(signalService.Output);
         }
     }
 
-    private bool TryGetFadingProvider(ISignalService signalService, out FadingProvider fadingProvider)
+    private bool TryGetFadingProvider(ISignalService signalService,
+        [NotNullWhen(true)] out FadingProvider? fadingProvider)
     {
         lock (lockFadingProviders)
         {

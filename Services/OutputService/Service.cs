@@ -37,12 +37,12 @@ public class Service
     private readonly IStorageService<Set> settingsService;
 
     private bool isDisposed;
-    private IEnumerable<IMonitorService> monitorServices;
-    private Output outputOptions;
+    private IEnumerable<IMonitorService>? monitorServices;
+    private Output? outputOptions;
 
-    private MixingProvider providerBase;
-    private FadingProvider providerFading;
-    private MixingProvider providerOverlay;
+    private MixingProvider? providerBase;
+    private FadingProvider? providerFading;
+    private MixingProvider? providerOverlay;
 
     #endregion Private Fields
 
@@ -58,7 +58,7 @@ public class Service
         this.sessionService = sessionService;
         this.deviceService = deviceService;
 
-        eventAggregator?.GetEvent<AppInitializedEvent>().Subscribe(
+        eventAggregator.GetEvent<AppInitializedEvent>().Subscribe(
             action: InitializeOutput,
             keepSubscriberReferenceAlive: true);
 
@@ -96,13 +96,13 @@ public class Service
 
     #region Public Properties
 
-    public Device Device
+    public Device? Device
     {
         get
         {
             WaitForInitialUpdate();
 
-            return deviceService?.Device;
+            return deviceService.Device;
         }
     }
 
@@ -112,7 +112,7 @@ public class Service
         {
             WaitForInitialUpdate();
 
-            return deviceService?.Devices;
+            return deviceService.Devices;
         }
     }
 
@@ -132,7 +132,8 @@ public class Service
         }
         set
         {
-            if (value != outputOptions?.Volume
+            if (outputOptions != default
+                && value != outputOptions.Volume
                 && value >= Constants.VolumeMin
                 && value <= Constants.VolumeMax)
             {
@@ -146,7 +147,7 @@ public class Service
         }
     }
 
-    public WaveFormat WaveFormat => deviceService?.WaveFormat;
+    public WaveFormat? WaveFormat => deviceService.WaveFormat;
 
     #endregion Public Properties
 
@@ -165,13 +166,18 @@ public class Service
         }
 
         // Without a device there are no providers, the mixer is added when the device is opened
-        if (isOverlay)
+        var output = mixerService.Output;
+
+        if (output != default)
         {
-            providerOverlay?.Add(mixerService.Output);
-        }
-        else
-        {
-            providerBase?.Add(mixerService.Output);
+            if (isOverlay)
+            {
+                providerOverlay?.Add(output);
+            }
+            else
+            {
+                providerBase?.Add(output);
+            }
         }
     }
 
@@ -197,7 +203,8 @@ public class Service
 
     public void Lower()
     {
-        if (!IsLowered)
+        if (!IsLowered
+            && outputOptions != default)
         {
             IsLowered = true;
 
@@ -243,7 +250,7 @@ public class Service
         }
     }
 
-    public void Set(string deviceName, int sampleRate = Defaults.SampleRate, bool takeDefaultIfMissing = false)
+    public void Set(string? deviceName, int sampleRate = Defaults.SampleRate, bool takeDefaultIfMissing = false)
     {
         if (!IsPlaying)
         {
@@ -331,7 +338,10 @@ public class Service
         {
             CloseOutput();
 
-            outputOptions.DeviceName = default;
+            if (outputOptions != default)
+            {
+                outputOptions.DeviceName = default;
+            }
 
             eventAggregator.GetEvent<OutputUpdatedEvent>().Publish(this);
         }
@@ -414,7 +424,14 @@ public class Service
 
     private bool InitializeProviders()
     {
-        providerBase = new MixingProvider(deviceService.WaveFormat);
+        var waveFormat = deviceService.WaveFormat;
+
+        if (waveFormat == default)
+        {
+            return false;
+        }
+
+        providerBase = new MixingProvider(waveFormat);
 
         providerFading = new FadingProvider(
             sourceProvider: providerBase,
@@ -423,12 +440,12 @@ public class Service
         providerFading.FadingStartedEvent += OnFadingStarted;
         providerFading.FadingEndedEvent += OnFadingEnded;
 
-        providerOverlay = new MixingProvider(deviceService.WaveFormat);
+        providerOverlay = new MixingProvider(waveFormat);
         providerOverlay.Add(providerFading);
 
         var isInitialized = deviceService.Initialize(
             provider: providerOverlay,
-            volume: outputOptions.Volume);
+            volume: outputOptions?.Volume ?? Constants.VolumeMax);
 
         // Without a running device nobody reads the providers, so fades and signals would never end
         if (!isInitialized)
@@ -484,12 +501,12 @@ public class Service
             milliSeconds: fadeMilliseconds));
     }
 
-    private void OnFadingEnded(object sender, EventArgs e)
+    private void OnFadingEnded(object? sender, EventArgs e)
     {
         eventAggregator.GetEvent<OutputFadedEvent>().Publish(this);
     }
 
-    private void OnFadingStarted(object sender, EventArgs e)
+    private void OnFadingStarted(object? sender, EventArgs e)
     {
         eventAggregator.GetEvent<OutputFadedEvent>().Publish(this);
     }
@@ -541,7 +558,7 @@ public class Service
     }
 
     // Returns true, if the device is open afterwards. A device which could not be initialized is added to the failed names.
-    private bool OpenDevice(string deviceName, int sampleRate, bool takeDefaultIfMissing, HashSet<string> failedNames)
+    private bool OpenDevice(string? deviceName, int sampleRate, bool takeDefaultIfMissing, HashSet<string> failedNames)
     {
         var previous = deviceService.Device;
 
@@ -573,8 +590,11 @@ public class Service
 
         InitializeMonitors();
 
-        outputOptions.DeviceName = current.Name;
-        outputOptions.SampleRate = sampleRate;
+        if (outputOptions != default)
+        {
+            outputOptions.DeviceName = current.Name;
+            outputOptions.SampleRate = sampleRate;
+        }
 
         sessionService.Save();
 

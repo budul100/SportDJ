@@ -21,15 +21,15 @@ public class Service
 {
     #region Private Fields
 
-    private TopLevel topLevel;
-    private Window window;
-    private WindowIcon windowIcon;
+    private TopLevel? topLevel;
+    private Window? window;
+    private WindowIcon? windowIcon;
 
     #endregion Private Fields
 
     #region Public Methods
 
-    public async Task<IStorageFolder> GetFolderAsync(IEnumerable<string> paths = default,
+    public async Task<IStorageFolder?> GetFolderAsync(IEnumerable<string>? paths = default,
         Environment.SpecialFolder? alternative = Environment.SpecialFolder.UserProfile)
     {
         var result = default(IStorageFolder);
@@ -58,7 +58,7 @@ public class Service
         return result;
     }
 
-    public async Task<IStorageFolder> GetFolderAsync(string path = default,
+    public async Task<IStorageFolder?> GetFolderAsync(string? path = default,
         Environment.SpecialFolder? alternative = Environment.SpecialFolder.UserProfile)
     {
         var result = default(IStorageFolder);
@@ -72,7 +72,7 @@ public class Service
             }
 
             if (!Directory.Exists(path)
-                && alternative != default)
+                && alternative.HasValue)
             {
                 path = Environment.GetFolderPath(alternative.Value);
             }
@@ -101,17 +101,24 @@ public class Service
             Icon = icon,
             ShowInCenter = showInCenter,
             WindowStartupLocation = windowStartupLocation,
-            WindowIcon = windowIcon,
         };
+
+        if (windowIcon != default)
+        {
+            messageBoxParams.WindowIcon = windowIcon;
+        }
 
         var dialog = MessageBoxManager.GetMessageBoxStandard(messageBoxParams);
 
-        var result = await dialog.ShowWindowDialogAsync(window);
+        // Without an owner window the box is shown on its own
+        var result = window != default
+            ? await dialog.ShowWindowDialogAsync(window)
+            : await dialog.ShowAsync();
 
         return result;
     }
 
-    public void Initialize(Window window, string iconUri = default)
+    public void Initialize(Window window, string? iconUri = default)
     {
         ArgumentNullException.ThrowIfNull(window);
 
@@ -128,9 +135,9 @@ public class Service
         }
     }
 
-    public async Task<IEnumerable<IStorageFile>> OpenFilePickerAsync(string title,
-        IReadOnlyList<FilePickerFileType> fileTypeFilter = default, bool allowMultiple = false,
-        IStorageFolder suggestedStartLocation = default)
+    public async Task<IEnumerable<IStorageFile>?> OpenFilePickerAsync(string title,
+        IReadOnlyList<FilePickerFileType>? fileTypeFilter = default, bool allowMultiple = false,
+        IStorageFolder? suggestedStartLocation = default)
     {
         var result = default(IEnumerable<IStorageFile>);
 
@@ -144,14 +151,14 @@ public class Service
                 Title = title,
             };
 
-            result = await topLevel?.StorageProvider.OpenFilePickerAsync(options);
+            result = await topLevel.StorageProvider.OpenFilePickerAsync(options);
         }
 
         return result;
     }
 
-    public async Task<IEnumerable<IStorageFolder>> OpenFolderPickerAsync(string title, bool allowMultiple = false,
-        IStorageFolder suggestedStartLocation = default)
+    public async Task<IEnumerable<IStorageFolder>?> OpenFolderPickerAsync(string title, bool allowMultiple = false,
+        IStorageFolder? suggestedStartLocation = default)
     {
         var result = default(IEnumerable<IStorageFolder>);
 
@@ -164,15 +171,15 @@ public class Service
                 Title = title,
             };
 
-            result = await topLevel?.StorageProvider.OpenFolderPickerAsync(options);
+            result = await topLevel.StorageProvider.OpenFolderPickerAsync(options);
         }
 
         return result;
     }
 
-    public async Task<IStorageFile> SaveFilePickerAsync(string title, string defaultExtension = default,
-        IReadOnlyList<FilePickerFileType> fileTypeChoices = default, bool showOverwritePrompt = default,
-        string suggestedFileName = default, IStorageFolder suggestedStartLocation = default)
+    public async Task<IStorageFile?> SaveFilePickerAsync(string title, string? defaultExtension = default,
+        IReadOnlyList<FilePickerFileType>? fileTypeChoices = default, bool showOverwritePrompt = default,
+        string? suggestedFileName = default, IStorageFolder? suggestedStartLocation = default)
     {
         var result = default(IStorageFile);
 
@@ -188,7 +195,7 @@ public class Service
                 Title = title,
             };
 
-            result = await topLevel?.StorageProvider.SaveFilePickerAsync(options);
+            result = await topLevel.StorageProvider.SaveFilePickerAsync(options);
         }
 
         return result;
@@ -207,19 +214,31 @@ public class Service
             Icon = icon,
             ShowInCenter = showInCenter,
             WindowStartupLocation = windowStartupLocation,
-            WindowIcon = windowIcon,
         };
+
+        if (windowIcon != default)
+        {
+            messageBoxParams.WindowIcon = windowIcon;
+        }
 
         var dialog = MessageBoxManager.GetMessageBoxStandard(messageBoxParams);
 
-        await dialog.ShowWindowDialogAsync(window);
+        // Without an owner window the box is shown on its own
+        if (window != default)
+        {
+            await dialog.ShowWindowDialogAsync(window);
+        }
+        else
+        {
+            await dialog.ShowAsync();
+        }
     }
 
     #endregion Public Methods
 
     #region Private Methods
 
-    private static WindowIcon GetWindowIcon(string iconUri)
+    private static WindowIcon? GetWindowIcon(string? iconUri)
     {
         var result = default(WindowIcon);
 

@@ -10,7 +10,7 @@ public interface IStorageService<T>
 
     T Contents { get; }
 
-    string Path { get; }
+    string? Path { get; }
 
     #endregion Public Properties
 

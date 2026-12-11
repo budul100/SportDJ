@@ -9,7 +9,7 @@ internal static class GroupExtensions
 {
     #region Public Methods
 
-    public static Grid Add(this Group group, Grid anchor = default, OrientationType orientation = OrientationType.Right)
+    public static Grid Add(this Group group, Grid? anchor = default, OrientationType orientation = OrientationType.Right)
     {
         if (orientation != OrientationType.Right
             && orientation != OrientationType.Left)

@@ -37,6 +37,8 @@ public class FadingProvider
     public FadingProvider(ISampleProvider sourceProvider, float volume = Constants.VolumeMin)
         : base(waveFormat: sourceProvider?.WaveFormat)
     {
+        ArgumentNullException.ThrowIfNull(sourceProvider);
+
         this.sourceProvider = sourceProvider;
 
         volumeCurrent = volume;

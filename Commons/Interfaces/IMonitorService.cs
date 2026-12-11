@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using SportDJ.Commons.Enums;
 using SportDJ.Commons.Models.Records;
 
@@ -23,7 +23,7 @@ public interface IMonitorService
 
     void Deactivate();
 
-    void Initialize(Device device);
+    void Initialize(Device? device);
 
     void Mute(int? milliSeconds = default);
 

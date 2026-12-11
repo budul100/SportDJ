@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using SportDJ.Commons.Enums;
 using SportDJ.Commons.Models.Structure;
@@ -10,13 +11,16 @@ internal static class CellExtensions
 
     public static void Move(this Cell cell, OrientationType orientation)
     {
+        var grid = cell.Grid
+            ?? throw new InvalidOperationException("The cell is not part of a grid.");
+
         switch (orientation)
         {
             case OrientationType.Right:
 
                 cell.Column++;
 
-                var moversRight = cell.Grid.Cells
+                var moversRight = grid.Cells
                     .Where(c => c != cell
                         && c.Column == cell.Column
                         && Overlaps(c.Row, c.Rows, cell.Row, cell.Rows)).ToArray();
@@ -32,7 +36,7 @@ internal static class CellExtensions
 
                 cell.Column--;
 
-                var moversLeft = cell.Grid.Cells
+                var moversLeft = grid.Cells
                     .Where(c => c != cell
                         && c.Column + c.Columns - 1 == cell.Column
                         && Overlaps(c.Row, c.Rows, cell.Row, cell.Rows)).ToArray();
@@ -48,7 +52,7 @@ internal static class CellExtensions
 
                 cell.Row++;
 
-                var moversBottom = cell.Grid.Cells
+                var moversBottom = grid.Cells
                     .Where(c => c != cell
                         && c.Row == cell.Row
                         && Overlaps(c.Column, c.Columns, cell.Column, cell.Columns)).ToArray();
@@ -64,7 +68,7 @@ internal static class CellExtensions
 
                 cell.Row--;
 
-                var moversTop = cell.Grid.Cells
+                var moversTop = grid.Cells
                     .Where(c => c != cell
                         && c.Row + c.Rows - 1 == cell.Row
                         && Overlaps(c.Column, c.Columns, cell.Column, cell.Columns)).ToArray();

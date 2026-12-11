@@ -11,7 +11,7 @@ public class Service
 
     private readonly Lock listeningLock = new();
 
-    private object listener;
+    private object? listener;
 
     #endregion Private Fields
 

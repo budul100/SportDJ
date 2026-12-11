@@ -12,16 +12,16 @@ public record Profile
     public List<ProfileColor> Colors { get; init; } = [];
 
     [XmlElement(ElementName = "FinalSysEx")]
-    public string FinalSysEx { get; init; }
+    public string? FinalSysEx { get; init; }
 
     [XmlElement(ElementName = "InitSysEx")]
-    public string InitSysEx { get; init; }
+    public string? InitSysEx { get; init; }
 
     [XmlElement(ElementName = "Match")]
-    public Match Match { get; init; }
+    public Match? Match { get; init; }
 
     [XmlAttribute(AttributeName = "name")]
-    public string Name { get; init; }
+    public string? Name { get; init; }
 
     #endregion Public Properties
 }

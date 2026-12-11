@@ -40,9 +40,9 @@ public class Service
     private readonly HashSet<Key> registeredKeys = [];
     private readonly IStorageService<Set> settingsService;
 
-    private Grid listeningGrid;
-    private Grid listeningMidiGrid;
-    private CancellationTokenSource midiSource;
+    private Grid? listeningGrid;
+    private Grid? listeningMidiGrid;
+    private CancellationTokenSource? midiSource;
 
     #endregion Private Fields
 
@@ -80,7 +80,7 @@ public class Service
 
     #region Public Properties
 
-    public Grid Grid { get; private set; }
+    public Grid? Grid { get; private set; }
 
     #endregion Public Properties
 
@@ -95,7 +95,8 @@ public class Service
             // The new tab is announced after the grid update, so its view model exists when it is shown
             if (Apply(() => added = grid.Group.Add(
                 anchor: grid,
-                orientation: orientation)))
+                orientation: orientation))
+                && added != default)
             {
                 eventAggregator.GetEvent<TabAddedEvent>().Publish(added);
             }
@@ -157,7 +158,7 @@ public class Service
         }
     }
 
-    public bool IsListening(Grid grid)
+    public bool IsListening(Grid? grid)
     {
         return grid != default
             && keyListenService.IsListening(grid);
@@ -238,7 +239,8 @@ public class Service
         {
             var moved = default(Grid);
 
-            if (Apply(() => moved = player.MoveToGroup(group)))
+            if (Apply(() => moved = player.MoveToGroup(group))
+                && moved != default)
             {
                 eventAggregator.GetEvent<TabMovedEvent>().Publish(moved);
             }
@@ -327,8 +329,7 @@ public class Service
     // The last cell of a tab takes its tab with it
     private static bool IsLastOfTab(Cell cell)
     {
-        return cell.Grid.Group != default
-            && cell.Grid.Cells.Count == 1;
+        return cell.Grid is { Group: not null, Cells.Count: 1 };
     }
 
     // A dimension only counts as exceeded if it is above the limit and has grown,
@@ -342,13 +343,18 @@ public class Service
 
     private static void RemoveCell(Cell cell)
     {
-        if (IsLastOfTab(cell))
+        var grid = cell.Grid;
+
+        if (grid != default)
         {
-            cell.Grid.Remove();
-        }
-        else
-        {
-            cell.Grid.Cells.Remove(cell);
+            if (IsLastOfTab(cell))
+            {
+                grid.Remove();
+            }
+            else
+            {
+                grid.Cells.Remove(cell);
+            }
         }
     }
 
@@ -508,9 +514,12 @@ public class Service
     {
         var grid = listeningGrid;
 
-        SetKeyCode(
-            grid: grid,
-            keyCode: keyCode);
+        if (grid != default)
+        {
+            SetKeyCode(
+                grid: grid,
+                keyCode: keyCode);
+        }
 
         // Ends later, so other receivers of this key press still see the listening state
         dispatcherService.Post(CancelListening);
@@ -518,9 +527,12 @@ public class Service
 
     private void Persist()
     {
-        settingsService.Contents.Grid = Grid;
+        if (Grid != default)
+        {
+            settingsService.Contents.Grid = Grid;
 
-        settingsService.Save();
+            settingsService.Save();
+        }
     }
 
     // Registers the MIDI keys of all tabs anew, as tabs are added, removed or get another key

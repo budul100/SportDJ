@@ -12,7 +12,7 @@ public interface IControllerService
 {
     #region Public Properties
 
-    Controller Controller { get; }
+    Controller? Controller { get; }
 
     /// <summary>
     /// Identifies the controller in the settings: the name of its profile, otherwise its name without the
@@ -38,7 +38,7 @@ public interface IControllerService
 
     void Register(Key key, StrokeType strokeType, Action action);
 
-    void Set(string name);
+    void Set(string? name);
 
     void Unregister(Key key);
 

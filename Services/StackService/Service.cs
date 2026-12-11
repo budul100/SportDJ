@@ -20,16 +20,18 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Session> 
 
     private static readonly Lock lockPositions = new();
 
-    private Player player;
-    private Position position;
+    // Set by Initialize, which the owner calls before the service is used
+    private Player player = null!;
+
+    private Position position = new();
 
     #endregion Private Fields
 
     #region Public Properties
 
-    public List<Entry> Entries { get; private set; }
+    public List<Entry> Entries { get; private set; } = [];
 
-    public Entry Entry { get; private set; }
+    public Entry? Entry { get; private set; }
 
     public bool HasPlayeds => Entries.HasPlayeds();
 
@@ -38,7 +40,7 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Session> 
 
     public int Index { get; private set; }
 
-    public Track Track => Entry?.Track;
+    public Track? Track => Entry?.Track;
 
     #endregion Public Properties
 
@@ -105,19 +107,19 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Session> 
 
     public void Play()
     {
-        if (Track != default)
+        if (Entry is { Track: { } track } entry)
         {
-            if (Entries.AllPlayed(Entry))
+            if (Entries.AllPlayed(entry))
             {
                 Reset();
             }
 
-            Entry.IsPlayed = true;
+            entry.IsPlayed = true;
 
-            eventAggregator.GetEvent<EntryUpdatedEvent>().Publish(Entry);
+            eventAggregator.GetEvent<EntryUpdatedEvent>().Publish(entry);
 
             position.Index = Index;
-            position.Path = Track.Path;
+            position.Path = track.Path;
 
             sessionService.Save();
         }
@@ -214,7 +216,14 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Session> 
                 (Entries[index], Entries[count]) = (Entries[count], Entries[index]);
             }
 
-            Select(Entry);
+            if (Entry != default)
+            {
+                Select(Entry);
+            }
+            else
+            {
+                Select(0);
+            }
         }
     }
 
@@ -237,7 +246,7 @@ public class Service(IEventAggregator eventAggregator, IStorageService<Session> 
         }
     }
 
-    private Position GetPosition(string playerName, bool resetPosition)
+    private Position GetPosition(string? playerName, bool resetPosition)
     {
         var result = default(Position);
 

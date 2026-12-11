@@ -36,15 +36,17 @@ public class Service<T>(IEventAggregator eventAggregator)
         initialCount: 1,
         maxCount: WaitingPositions);
 
+    private T? contents;
     private bool isDisposed;
 
     #endregion Private Fields
 
     #region Public Properties
 
-    public T Contents { get; private set; }
+    // Valid after Load or New, which publish the SettingsLoadedEvent
+    public T Contents => contents!;
 
-    public string Path { get; private set; }
+    public string? Path { get; private set; }
 
     #endregion Public Properties
 
@@ -81,11 +83,15 @@ public class Service<T>(IEventAggregator eventAggregator)
 
     public string GetPathRelative(string path)
     {
-        if (!string.IsNullOrWhiteSpace(Path)
-            && Directory.Exists(System.IO.Path.GetDirectoryName(Path)))
+        var folder = !string.IsNullOrWhiteSpace(Path)
+            ? System.IO.Path.GetDirectoryName(Path)
+            : default;
+
+        if (!string.IsNullOrEmpty(folder)
+            && Directory.Exists(folder))
         {
             return System.IO.Path.GetRelativePath(
-                relativeTo: System.IO.Path.GetDirectoryName(Path),
+                relativeTo: folder,
                 path: path);
         }
         else
@@ -98,9 +104,9 @@ public class Service<T>(IEventAggregator eventAggregator)
     {
         var settingsLoaded = LoadSettings(filePath);
 
-        if (Contents is default(T))
+        if (contents is null)
         {
-            Contents = Activator.CreateInstance<T>();
+            contents = Activator.CreateInstance<T>();
 
             settingsLoaded = true;
         }
@@ -113,7 +119,7 @@ public class Service<T>(IEventAggregator eventAggregator)
 
     public void New(string filePath)
     {
-        Contents = Activator.CreateInstance<T>();
+        contents = Activator.CreateInstance<T>();
 
         // From now on all changes go to the new path, so the previous file stays untouched
         if (!string.IsNullOrWhiteSpace(filePath))
@@ -124,7 +130,7 @@ public class Service<T>(IEventAggregator eventAggregator)
         eventAggregator.GetEvent<SettingsLoadedEvent<T>>().Publish();
     }
 
-    public void Save(string filePath = default)
+    public void Save(string? filePath = default)
     {
         Task.Run(() => SaveSettingsAsync(filePath));
     }
@@ -150,7 +156,7 @@ public class Service<T>(IEventAggregator eventAggregator)
 
     #region Private Methods
 
-    private static string GetFolder(string filePath)
+    private static string? GetFolder(string? filePath)
     {
         var result = !string.IsNullOrWhiteSpace(filePath)
             ? System.IO.Path.GetDirectoryName(filePath)
@@ -162,7 +168,7 @@ public class Service<T>(IEventAggregator eventAggregator)
     }
 
     // Makes the path relative to the new folder and normalizes it. On another drive it stays absolute.
-    private static string RebasePath(string path, string oldFolder, string newFolder)
+    private static string RebasePath(string path, string? oldFolder, string newFolder)
     {
         if (string.IsNullOrWhiteSpace(path))
         {
@@ -181,7 +187,7 @@ public class Service<T>(IEventAggregator eventAggregator)
             : path;
     }
 
-    private static string ResolvePath(string path, string folder)
+    private static string ResolvePath(string path, string? folder)
     {
         if (string.IsNullOrWhiteSpace(path))
         {
@@ -212,6 +218,11 @@ public class Service<T>(IEventAggregator eventAggregator)
             ? System.IO.Path.GetFullPath(filePath)
             : Path;
 
+        if (string.IsNullOrWhiteSpace(fullPath))
+        {
+            throw new InvalidOperationException("The settings have no path.");
+        }
+
         if (!File.Exists(fullPath))
         {
             SaveSettings(fullPath);
@@ -221,7 +232,7 @@ public class Service<T>(IEventAggregator eventAggregator)
 
         try
         {
-            Contents = serializer.Deserialize(file) as T;
+            contents = serializer.Deserialize(file) as T;
 
             result = true;
         }
@@ -241,11 +252,11 @@ public class Service<T>(IEventAggregator eventAggregator)
     }
 
     // Returns true if the settings file moves to another folder, which has to be undone if saving fails
-    private bool RebasePaths(string oldFolder, string newFolder)
+    private bool RebasePaths(string? oldFolder, string? newFolder)
     {
         var result = false;
 
-        if (Contents is IPathHolder holder
+        if (contents is IPathHolder holder
             && !string.IsNullOrWhiteSpace(newFolder))
         {
             holder.ConvertPaths(p => RebasePath(p, oldFolder, newFolder));
@@ -260,13 +271,19 @@ public class Service<T>(IEventAggregator eventAggregator)
         return result;
     }
 
-    private void SaveSettings(string filePath = default)
+    private void SaveSettings(string? filePath = default)
     {
         var fullPath = !string.IsNullOrWhiteSpace(filePath)
             ? System.IO.Path.GetFullPath(filePath)
             : Path;
 
-        var folderPath = System.IO.Path.GetDirectoryName(fullPath);
+        if (string.IsNullOrWhiteSpace(fullPath))
+        {
+            throw new InvalidOperationException("The settings have no path.");
+        }
+
+        var folderPath = System.IO.Path.GetDirectoryName(fullPath)
+            ?? throw new InvalidOperationException($"The settings path '{fullPath}' has no folder.");
 
         if (!Directory.Exists(folderPath))
         {
@@ -290,7 +307,7 @@ public class Service<T>(IEventAggregator eventAggregator)
         {
             serializer.Serialize(
                 xmlWriter: writer,
-                o: Contents);
+                o: contents);
 
             Path = fullPath;
         }
@@ -309,7 +326,7 @@ public class Service<T>(IEventAggregator eventAggregator)
         }
     }
 
-    private async Task SaveSettingsAsync(string filePath)
+    private async Task SaveSettingsAsync(string? filePath)
     {
         if (waitLock.CurrentCount < WaitingPositions)
         {

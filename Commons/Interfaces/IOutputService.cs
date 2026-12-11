@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using NAudio.Wave;
 using SportDJ.Commons.Assets;
@@ -12,7 +12,7 @@ public interface IOutputService
 {
     #region Public Properties
 
-    Device Device { get; }
+    Device? Device { get; }
 
     IEnumerable<Device> Devices { get; }
 
@@ -26,7 +26,7 @@ public interface IOutputService
 
     float Volume { get; set; }
 
-    WaveFormat WaveFormat { get; }
+    WaveFormat? WaveFormat { get; }
 
     #endregion Public Properties
 
@@ -42,7 +42,7 @@ public interface IOutputService
 
     void Raise();
 
-    void Set(string deviceName, int sampleRate = Defaults.SampleRate, bool takeDefaultIfMissing = false);
+    void Set(string? deviceName, int sampleRate = Defaults.SampleRate, bool takeDefaultIfMissing = false);
 
     void Update();
 

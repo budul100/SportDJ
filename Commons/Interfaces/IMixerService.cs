@@ -22,7 +22,7 @@ public interface IMixerService
 
     bool IsPlaying { get; }
 
-    ISampleProvider Output { get; }
+    ISampleProvider? Output { get; }
 
     TimeSpan? Position { get; }
 
@@ -30,7 +30,7 @@ public interface IMixerService
 
     TimeSpan? Remaining { get; }
 
-    Track Track { get; }
+    Track? Track { get; }
 
     MixerType Type { get; }
 
@@ -42,7 +42,7 @@ public interface IMixerService
 
     void ActivateLoop();
 
-    ISignalService Add(Track track);
+    ISignalService? Add(Track? track);
 
     void DeactivateLoop();
 

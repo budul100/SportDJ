@@ -46,9 +46,9 @@ public interface IPlayerService
 
     Key Key { get; }
 
-    string KeyCode { get; set; }
+    string? KeyCode { get; set; }
 
-    string Name { get; set; }
+    string? Name { get; set; }
 
     double? Progress { get; }
 
@@ -56,7 +56,7 @@ public interface IPlayerService
 
     bool ResetPosition { get; set; }
 
-    Track Track { get; }
+    Track? Track { get; }
 
     #endregion Public Properties
 

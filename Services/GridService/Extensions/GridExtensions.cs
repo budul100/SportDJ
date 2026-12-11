@@ -10,7 +10,7 @@ internal static class GridExtensions
 {
     #region Public Methods
 
-    public static Cell Add(this Grid grid, Cell anchor = default, OrientationType orientation = OrientationType.Right)
+    public static Cell Add(this Grid grid, Cell? anchor = default, OrientationType orientation = OrientationType.Right)
     {
         var result = grid.GetPlayer();
 
@@ -44,7 +44,7 @@ internal static class GridExtensions
     }
 
     // Returns all tabs of the groups of the grid, including the tabs of nested groups
-    public static IEnumerable<Grid> GetTabs(this Grid grid)
+    public static IEnumerable<Grid> GetTabs(this Grid? grid)
     {
         if (grid?.Cells != default)
         {
@@ -119,25 +119,28 @@ internal static class GridExtensions
                 paramName: nameof(orientation));
         }
 
-        var index = grid.Group.Grids.IndexOf(grid);
+        var group = grid.Group
+            ?? throw new InvalidOperationException("The tab is not part of a group.");
+
+        var index = group.Grids.IndexOf(grid);
 
         if (orientation == OrientationType.Right
-            && index < grid.Group.Grids.Count - 1)
+            && index < group.Grids.Count - 1)
         {
-            var temp = grid.Group.Grids[index];
+            var temp = group.Grids[index];
 
-            grid.Group.Grids.RemoveAt(index);
-            grid.Group.Grids.Insert(
+            group.Grids.RemoveAt(index);
+            group.Grids.Insert(
                 index: index + 1,
                 item: temp);
         }
         else if (orientation == OrientationType.Left
             && index > 0)
         {
-            var temp = grid.Group.Grids[index];
+            var temp = group.Grids[index];
 
-            grid.Group.Grids.RemoveAt(index);
-            grid.Group.Grids.Insert(
+            group.Grids.RemoveAt(index);
+            group.Grids.Insert(
                 index: index - 1,
                 item: temp);
         }
@@ -147,12 +150,14 @@ internal static class GridExtensions
     /// Moves the tab out of its group into a new group of its own, to the right of the old group.
     /// Overlaps with other cells are resolved when the grid is tidied.
     /// </summary>
-    public static void MoveOut(this Grid tab)
+    public static void MoveOut(this Grid? tab)
     {
         var source = tab?.Group;
         var parent = source?.Grid;
 
-        if (parent != default
+        if (tab != default
+            && source != default
+            && parent != default
             && source.Grids.Count > 1)
         {
             source.Grids.Remove(tab);
@@ -175,11 +180,12 @@ internal static class GridExtensions
     /// <summary>
     /// Moves the tab to the end of another group. The old group disappears together with its last tab.
     /// </summary>
-    public static void MoveToGroup(this Grid tab, Group target)
+    public static void MoveToGroup(this Grid? tab, Group? target)
     {
         var source = tab?.Group;
 
-        if (source != default
+        if (tab != default
+            && source != default
             && target != default
             && source != target)
         {
@@ -191,7 +197,7 @@ internal static class GridExtensions
 
             if (source.Grids.Count == 0)
             {
-                source.Grid.Cells.Remove(source);
+                source.Grid?.Cells.Remove(source);
             }
         }
     }
@@ -199,12 +205,14 @@ internal static class GridExtensions
     /// <summary>
     /// Removes the tab together with its cells. The group disappears together with its last tab.
     /// </summary>
-    public static void Remove(this Grid tab)
+    public static void Remove(this Grid? tab)
     {
         var group = tab?.Group;
         var parent = group?.Grid;
 
-        if (parent != default)
+        if (tab != default
+            && group != default
+            && parent != default)
         {
             group.Grids.Remove(tab);
 
@@ -219,7 +227,7 @@ internal static class GridExtensions
     {
         if (grid != default)
         {
-            if ((grid.Cells?.Count ?? 0) == 0)
+            if (grid.Cells.Count == 0)
             {
                 grid.Add();
             }
@@ -229,7 +237,7 @@ internal static class GridExtensions
 
             foreach (var group in groups)
             {
-                if ((group.Grids?.Count ?? 0) == 0)
+                if (group.Grids.Count == 0)
                 {
                     group.Add();
                 }
@@ -239,8 +247,8 @@ internal static class GridExtensions
                     groupGrid.Tidy();
                 }
 
-                group.Columns = (group.Grids?.Count > 0) ? group.Grids.Max(g => g.Columns) : 0;
-                group.Rows = (group.Grids?.Count > 0) ? group.Grids.Max(g => g.Rows) : 0;
+                group.Columns = group.Grids.Count > 0 ? group.Grids.Max(g => g.Columns) : 0;
+                group.Rows = group.Grids.Count > 0 ? group.Grids.Max(g => g.Rows) : 0;
             }
 
             grid.ResolveOverlaps();

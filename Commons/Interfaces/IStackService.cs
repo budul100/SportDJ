@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using SportDJ.Commons.Models.Contents;
 using SportDJ.Commons.Models.Structure;
 
@@ -10,7 +10,7 @@ public interface IStackService
 
     List<Entry> Entries { get; }
 
-    Entry Entry { get; }
+    Entry? Entry { get; }
 
     bool HasPlayeds { get; }
 
@@ -18,7 +18,7 @@ public interface IStackService
 
     int Index { get; }
 
-    Track Track { get; }
+    Track? Track { get; }
 
     #endregion Public Properties
 

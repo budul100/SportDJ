@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using SportDJ.Commons.Models.Contents;
 
@@ -8,7 +8,7 @@ internal static class EntryExtensions
 {
     #region Public Methods
 
-    public static bool AllPlayed(this IEnumerable<Entry> entries, Entry current)
+    public static bool AllPlayed(this IEnumerable<Entry>? entries, Entry? current)
     {
         var result = entries?.All(e => !e.CanBePlayed()) == true
             || !entries.HasUnplayeds(current);
@@ -22,14 +22,14 @@ internal static class EntryExtensions
             && !entry.Track.IsSilent;
     }
 
-    public static bool HasPlayeds(this IEnumerable<Entry> entries)
+    public static bool HasPlayeds(this IEnumerable<Entry>? entries)
     {
         var result = entries?.Any(e => !e.IsPlayed) == true;
 
         return result;
     }
 
-    public static bool HasUnplayeds(this IEnumerable<Entry> entries, Entry current)
+    public static bool HasUnplayeds(this IEnumerable<Entry>? entries, Entry? current)
     {
         var result = entries?.Count(e => e.CanBePlayed()) > 1
             || (current != default && entries?.SingleOrDefault(e => e.CanBePlayed()) != current);

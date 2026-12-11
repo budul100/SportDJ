@@ -11,10 +11,10 @@ public interface IDialogService
 {
     #region Public Methods
 
-    Task<IStorageFolder> GetFolderAsync(string? path = default,
+    Task<IStorageFolder?> GetFolderAsync(string? path = default,
         Environment.SpecialFolder? alternative = Environment.SpecialFolder.UserProfile);
 
-    Task<IStorageFolder> GetFolderAsync(IEnumerable<string>? paths = default,
+    Task<IStorageFolder?> GetFolderAsync(IEnumerable<string>? paths = default,
         Environment.SpecialFolder? alternative = Environment.SpecialFolder.UserProfile);
 
     Task<ButtonResult> GetMessageBoxResultAsync(string contentMessage, string contentTitle,
@@ -24,14 +24,14 @@ public interface IDialogService
 
     void Initialize(Window window, string? iconUri = default);
 
-    Task<IEnumerable<IStorageFile>> OpenFilePickerAsync(string title,
+    Task<IEnumerable<IStorageFile>?> OpenFilePickerAsync(string title,
         IReadOnlyList<FilePickerFileType>? fileTypeFilter = default, bool allowMultiple = false,
         IStorageFolder? startLocation = default);
 
-    Task<IEnumerable<IStorageFolder>> OpenFolderPickerAsync(string title, bool allowMultiple = false,
+    Task<IEnumerable<IStorageFolder>?> OpenFolderPickerAsync(string title, bool allowMultiple = false,
         IStorageFolder? startLocation = default);
 
-    Task<IStorageFile> SaveFilePickerAsync(string title, string? defaultExtension = default,
+    Task<IStorageFile?> SaveFilePickerAsync(string title, string? defaultExtension = default,
         IReadOnlyList<FilePickerFileType>? fileTypeChoices = default, bool showOverwritePrompt = default,
         string? suggestedFileName = default, IStorageFolder? suggestedStartLocation = default);
 

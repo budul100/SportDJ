@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Moq;
@@ -21,7 +22,7 @@ internal sealed class ServiceContext
     private readonly SettingsLoadedEvent<Set> loadedEvent;
     private readonly Mock<IStorageService<Set>> storage = new();
 
-    private string controllerId;
+    private string? controllerId;
     private int saveCountAtLoad;
     private int updateCount;
     private int updateCountAtLoad;
@@ -30,7 +31,7 @@ internal sealed class ServiceContext
 
     #region Public Constructors
 
-    public ServiceContext(Grid grid, ButtonResult dialogResult = ButtonResult.Yes, string controllerId = default)
+    public ServiceContext(Grid grid, ButtonResult dialogResult = ButtonResult.Yes, string? controllerId = default)
     {
         Set = new Set { Grid = grid };
 
@@ -73,7 +74,8 @@ internal sealed class ServiceContext
 
     #region Public Properties
 
-    public Grid Grid => Service.Grid;
+    public Grid Grid => Service.Grid
+        ?? throw new InvalidOperationException("The settings are not loaded.");
 
     // Number of saves since the settings have been loaded.
     public int SaveCount => storage.Invocations.Count(i => i.Method.Name == "Save") - saveCountAtLoad;
@@ -98,7 +100,7 @@ internal sealed class ServiceContext
     }
 
     // Another controller is opened, which the tabs have to follow
-    public void SwitchController(string controllerId)
+    public void SwitchController(string? controllerId)
     {
         this.controllerId = controllerId;
 

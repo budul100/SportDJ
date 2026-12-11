@@ -10,7 +10,7 @@ public interface IDeviceService
 {
     #region Public Properties
 
-    Device Device { get; }
+    Device? Device { get; }
 
     IEnumerable<Device> Devices { get; }
 
@@ -18,7 +18,7 @@ public interface IDeviceService
 
     float Volume { get; set; }
 
-    WaveFormat WaveFormat { get; }
+    WaveFormat? WaveFormat { get; }
 
     #endregion Public Properties
 
@@ -32,7 +32,7 @@ public interface IDeviceService
 
     void Play();
 
-    void Set(string name, int sampleRate, bool takeDefaultIfMissing = false);
+    void Set(string? name, int sampleRate, bool takeDefaultIfMissing = false);
 
     void Stop();
 

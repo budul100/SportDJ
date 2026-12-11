@@ -11,8 +11,8 @@ internal sealed class Snapshot
 {
     #region Private Fields
 
-    private readonly List<(Cell Cell, int Column, int Row, Grid Grid)> cells = [];
-    private readonly List<(Grid Grid, Cell[] Cells, Group Group, int Columns, int Rows)> grids = [];
+    private readonly List<(Cell Cell, int Column, int Row, Grid? Grid)> cells = [];
+    private readonly List<(Grid Grid, Cell[] Cells, Group? Group, int Columns, int Rows)> grids = [];
     private readonly List<(Group Group, Grid[] Grids, int Columns, int Rows)> groups = [];
 
     #endregion Private Fields

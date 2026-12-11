@@ -198,6 +198,8 @@ internal static class TrackExtensions
 
             if (start.HasValue
                 && end.HasValue
+                && from.HasValue
+                && to.HasValue
                 && start < end)
             {
                 track.Start = start.Value;
@@ -236,7 +238,7 @@ internal static class TrackExtensions
 
     #region Private Methods
 
-    private static bool ContainsText(string text, string search)
+    private static bool ContainsText(string? text, string search)
     {
         return !string.IsNullOrWhiteSpace(text)
             && text.Contains(
