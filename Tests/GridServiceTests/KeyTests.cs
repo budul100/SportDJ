@@ -29,7 +29,7 @@ public class KeyTests
 
         context.SwitchController(ControllerB);
 
-        Assert.Equal(default(Key), tab.Key);
+        Assert.Equal(default, tab.Key);
         Assert.Single(tab.Keys);
     }
 
@@ -66,7 +66,7 @@ public class KeyTests
 
         context.SwitchController(ControllerB);
 
-        Assert.Equal(default(Key), tab.Key);
+        Assert.Equal(default, tab.Key);
     }
 
     #endregion Public Methods

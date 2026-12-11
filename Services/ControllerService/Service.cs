@@ -22,14 +22,14 @@ using SportDJ.Services.ControllerService.Records;
 
 namespace SportDJ.Services.ControllerService;
 
-public class Service
+public partial class Service
     : IControllerService
 {
     #region Private Fields
 
     private const int InitialUpdateWaitSeconds = 15;
 
-    private static readonly System.Text.RegularExpressions.Regex duplicatePrefix = new(@"^\d+- ");
+    private static readonly System.Text.RegularExpressions.Regex duplicatePrefix = DuplicatePrefixRegex();
 
     private readonly IEventAggregator eventAggregator;
     private readonly Task initialUpdate;
@@ -254,6 +254,9 @@ public class Service
     #endregion Protected Methods
 
     #region Private Methods
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\d+- ")]
+    private static partial System.Text.RegularExpressions.Regex DuplicatePrefixRegex();
 
     // Windows numbers devices of the same name ("2- Name"), which must not change the identity in the settings
     private static string GetControllerId(Controller controller, Profile profile)
