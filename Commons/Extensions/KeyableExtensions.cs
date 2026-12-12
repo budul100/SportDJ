@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using SportDJ.Commons.Models.Interfaces;
 using SportDJ.Commons.Models.Records;
@@ -7,6 +8,23 @@ namespace SportDJ.Commons.Extensions;
 public static class KeyableExtensions
 {
     #region Public Methods
+
+    /// <summary>
+    /// Returns the stored key of the controller, or none. In contrast to LoadKey it only reads.
+    /// </summary>
+    public static Key FindKey(this List<ControllerKey>? keys, string? controllerId)
+    {
+        var result = default(Key);
+
+        if (!string.IsNullOrWhiteSpace(controllerId)
+            && keys != default)
+        {
+            result = keys
+                .FirstOrDefault(k => k.Controller == controllerId)?.Key ?? default;
+        }
+
+        return result;
+    }
 
     /// <summary>
     /// Sets the key to the stored assignment of the controller, or to none. A key from the time before the keys
@@ -52,14 +70,24 @@ public static class KeyableExtensions
     {
         keyable.Key = key;
 
+        keyable.Keys.StoreKey(
+            controllerId: controllerId,
+            key: key);
+    }
+
+    /// <summary>
+    /// Stores the key as the assignment of the controller. No key removes the assignment.
+    /// </summary>
+    public static void StoreKey(this List<ControllerKey>? keys, string? controllerId, Key key)
+    {
         if (!string.IsNullOrWhiteSpace(controllerId)
-            && keyable.Keys != default)
+            && keys != default)
         {
-            keyable.Keys.RemoveAll(k => k.Controller == controllerId);
+            keys.RemoveAll(k => k.Controller == controllerId);
 
             if (key != default)
             {
-                keyable.Keys.Add(new ControllerKey
+                keys.Add(new ControllerKey
                 {
                     Controller = controllerId,
                     Key = key,

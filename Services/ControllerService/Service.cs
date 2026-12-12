@@ -37,7 +37,10 @@ public partial class Service
 
     private readonly IEventAggregator eventAggregator;
     private readonly Task initialUpdate;
-    private readonly ConcurrentDictionary<Key, (StrokeType Type, Action Action)> keyStrokes = [];
+
+    // One action per key and stroke, so a key can do something when it is pressed and when it is released
+    private readonly ConcurrentDictionary<(Key Key, StrokeType Type), Action> keyStrokes = [];
+
     private readonly IStorageService<Session> sessionService;
 
     private string? activeControllerId;
@@ -154,7 +157,7 @@ public partial class Service
 
     public void Register(Key key, StrokeType strokeType, Action action)
     {
-        keyStrokes[key] = (Type: strokeType, Action: action);
+        keyStrokes[(key, strokeType)] = action;
     }
 
     public void Set(string? name)
@@ -195,10 +198,15 @@ public partial class Service
         eventAggregator.GetEvent<ControllerUpdatedEvent>().Publish();
     }
 
+    // Removes the registrations of both strokes
     public void Unregister(Key key)
     {
         keyStrokes.TryRemove(
-            key: key,
+            key: (key, StrokeType.Down),
+            value: out _);
+
+        keyStrokes.TryRemove(
+            key: (key, StrokeType.Up),
             value: out _);
     }
 
@@ -400,11 +408,10 @@ public partial class Service
             }
         }
         else if (keyStrokes.TryGetValue(
-            key: key,
-            value: out var registered)
-            && registered.Type == type)
+            key: (key, type),
+            value: out var action))
         {
-            registered.Action?.Invoke();
+            action?.Invoke();
         }
     }
 

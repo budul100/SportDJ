@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
+using SportDJ.Commons.Extensions;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Models.Settings;
 
@@ -26,7 +27,8 @@ public class ControllerSettingsViewModel
     #region Public Constructors
 
     public ControllerSettingsViewModel(IEventAggregator eventAggregator, IStorageService<Set> settingsService,
-        IKeyboardService keyboardService, IDispatcherService dispatcherService)
+        IKeyboardService keyboardService, IDispatcherService dispatcherService,
+        IControllerService controllerService)
     {
         this.dispatcherService = dispatcherService;
         this.eventAggregator = eventAggregator;
@@ -38,14 +40,27 @@ public class ControllerSettingsViewModel
                 title: "Pause output",
                 getKeyCode: () => Options?.KeyCodeOutputPause,
                 setKeyCode: k => SetKeyCode(o => o.KeyCodeOutputPause = k),
-                keyboardService: keyboardService),
+                keyboardService: keyboardService,
+                controllerService: controllerService,
+                dispatcherService: dispatcherService,
+                getKey: () => Options?.KeysOutputPause
+                    .FindKey(controllerService.ControllerId) ?? default,
+                setKey: k => SetKeyCode(o => o.KeysOutputPause
+                    .StoreKey(controllerService.ControllerId, k))),
 
             new ControlKeyViewModel(
                 title: "Talk (lowers the volume while pressed)",
                 getKeyCode: () => Options?.KeyCodeVolumeTalk,
                 setKeyCode: k => SetKeyCode(o => o.KeyCodeVolumeTalk = k),
-                keyboardService: keyboardService),
+                keyboardService: keyboardService,
+                controllerService: controllerService,
+                dispatcherService: dispatcherService,
+                getKey: () => Options?.KeysVolumeTalk
+                    .FindKey(controllerService.ControllerId) ?? default,
+                setKey: k => SetKeyCode(o => o.KeysVolumeTalk
+                    .StoreKey(controllerService.ControllerId, k))),
 
+            // No MIDI key, switching the screen is done at the computer
             new ControlKeyViewModel(
                 title: "Switch full screen",
                 getKeyCode: () => Options?.KeyCodeScreenChange,
@@ -67,6 +82,12 @@ public class ControllerSettingsViewModel
             keepSubscriberReferenceAlive: true);
 
         eventAggregator?.GetEvent<SettingsUpdatedEvent<Set>>().Subscribe(
+            action: Refresh,
+            threadOption: ThreadOption.UIThread,
+            keepSubscriberReferenceAlive: true);
+
+        // The MIDI keys belong to the controller in use
+        eventAggregator?.GetEvent<ControllerUpdatedEvent>().Subscribe(
             action: Refresh,
             threadOption: ThreadOption.UIThread,
             keepSubscriberReferenceAlive: true);

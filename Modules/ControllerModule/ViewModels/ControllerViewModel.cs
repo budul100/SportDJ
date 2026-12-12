@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using SportDJ.Commons.Enums;
 using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
+using SportDJ.Commons.Extensions;
 using SportDJ.Commons.Interfaces;
 using SportDJ.Commons.Ioc;
+using SportDJ.Commons.Models.Records;
 using SportDJ.Commons.Models.Settings;
 using SportDJ.Commons.Mvvm;
 
@@ -16,12 +19,15 @@ public class ControllerViewModel
 {
     #region Private Fields
 
+    private readonly IControllerService? controllerService;
     private readonly IEventAggregator? eventAggregator;
     private readonly IKeyboardService? keyboardService;
+    private readonly Lock lockKeys = new();
     private readonly IMixerService? mixerService;
     private readonly IEnumerable<IMonitorService>? monitorServices;
     private readonly IOutputService? outputLiveService;
     private readonly IPanelService? panelService;
+    private readonly HashSet<Key> registeredKeys = [];
 
     private bool isLoweredRequested;
     private bool isSettingsVisible;
@@ -32,11 +38,14 @@ public class ControllerViewModel
 
     #region Public Constructors
 
+    // The controller service is optional at the end, so the design time view model still compiles
     public ControllerViewModel(IContainerProvider? containerProvider,
         IEventAggregator? eventAggregator,
         IStorageService<Set>? settingsService, IEnumerable<IMonitorService>? monitoringServices,
-        IPanelService? panelService, IKeyboardService? keyboardService)
+        IPanelService? panelService, IKeyboardService? keyboardService,
+        IControllerService? controllerService = default)
     {
+        this.controllerService = controllerService;
         this.eventAggregator = eventAggregator;
         this.keyboardService = keyboardService;
         this.monitorServices = monitoringServices;
@@ -97,13 +106,26 @@ public class ControllerViewModel
 
                 // Without this the key badges stay empty after loading
                 UpdateOptions();
+
+                RegisterKeys();
             },
             threadOption: ThreadOption.UIThread,
             keepSubscriberReferenceAlive: true);
 
         eventAggregator?.GetEvent<SettingsUpdatedEvent<Set>>().Subscribe(
-            action: UpdateOptions,
+            action: () =>
+            {
+                UpdateOptions();
+
+                RegisterKeys();
+            },
             threadOption: ThreadOption.UIThread,
+            keepSubscriberReferenceAlive: true);
+
+        // The controller may be connected, replaced or closed after the keys were registered
+        eventAggregator?.GetEvent<ControllerUpdatedEvent>().Subscribe(
+            action: RegisterKeys,
+            threadOption: ThreadOption.PublisherThread,
             keepSubscriberReferenceAlive: true);
 
         eventAggregator?.GetEvent<MonitorUpdatedEvent>().Subscribe(
@@ -251,6 +273,57 @@ public class ControllerViewModel
         isLoweredRequested = false;
 
         outputLiveService?.Raise();
+    }
+
+    // Registers the MIDI keys of the controls anew, as they are assigned per controller
+    private void RegisterKeys()
+    {
+        if (controllerService == default)
+        {
+            return;
+        }
+
+        lock (lockKeys)
+        {
+            foreach (var registered in registeredKeys)
+            {
+                controllerService.Unregister(registered);
+            }
+
+            registeredKeys.Clear();
+
+            var controllerId = controllerService.ControllerId;
+
+            var keyPause = options?.KeysOutputPause
+                .FindKey(controllerId) ?? default;
+
+            if (keyPause != default
+                && registeredKeys.Add(keyPause))
+            {
+                controllerService.Register(
+                    key: keyPause,
+                    strokeType: StrokeType.Down,
+                    action: () => outputLiveService?.Pause());
+            }
+
+            var keyTalk = options?.KeysVolumeTalk
+                .FindKey(controllerId) ?? default;
+
+            // Like the keyboard key: lowered while it is pressed, raised when it is released
+            if (keyTalk != default
+                && registeredKeys.Add(keyTalk))
+            {
+                controllerService.Register(
+                    key: keyTalk,
+                    strokeType: StrokeType.Down,
+                    action: LowerOutput);
+
+                controllerService.Register(
+                    key: keyTalk,
+                    strokeType: StrokeType.Up,
+                    action: RaiseOutput);
+            }
+        }
     }
 
     // One pane for all settings, the same button opens and closes it like at a player

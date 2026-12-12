@@ -31,29 +31,30 @@
             Margin="{StaticResource ContentMargin}"
             Spacing="{StaticResource SpacingMedium}">
 
-            <TextBlock Classes="Section" Text="Keyboard" />
+            <TextBlock Classes="Section" Text="Keys" />
             <Separator />
 
-            <!-- One row per key: the title and the key on the left, the buttons on the right edge -->
+            <!-- One block per control: the title, then the keyboard key and the MIDI key, each with its buttons on the right edge -->
             <ItemsControl ItemsSource="{Binding Keys}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ControlKeyViewModel">
-                        <Grid
-                            Margin="0,0,0,4"
-                            ColumnDefinitions="*,Auto">
+                        <StackPanel
+                            Margin="0,0,0,8"
+                            Spacing="{StaticResource SpacingSmall}">
 
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Spacing="{StaticResource SpacingSmall}">
+                            <TextBlock
+                                HorizontalAlignment="Left"
+                                Classes="Caption"
+                                Text="{Binding Title}"
+                                TextWrapping="Wrap" />
 
-                                <TextBlock
+                            <!-- Keyboard -->
+                            <Grid ColumnDefinitions="*,Auto">
+
+                                <Panel
+                                    Grid.Column="0"
                                     HorizontalAlignment="Left"
-                                    Classes="Caption"
-                                    Text="{Binding Title}"
-                                    TextWrapping="Wrap" />
-
-                                <Panel HorizontalAlignment="Left">
+                                    VerticalAlignment="Center">
                                     <ct:KeyDisplay
                                         FontSize="{StaticResource FontSizeContentSub}"
                                         IsVisible="{Binding HasKey}"
@@ -61,42 +62,89 @@
 
                                     <TextBlock IsVisible="{Binding !HasKey}" Text="{Binding KeyboardText}" />
                                 </Panel>
-                            </StackPanel>
 
-                            <StackPanel
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Orientation="Horizontal"
-                                Spacing="{StaticResource SpacingMedium}">
-                                <Button
-                                    Click="OnListenClick"
-                                    Command="{Binding ListenCommand}"
-                                    Focusable="False"
-                                    ToolTip.Tip="Assign key">
-                                    <Panel>
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="{StaticResource SpacingMedium}">
+                                    <Button
+                                        Click="OnListenClick"
+                                        Command="{Binding ListenCommand}"
+                                        Focusable="False"
+                                        ToolTip.Tip="Assign key">
+                                        <Panel>
+                                            <mat:MaterialIcon
+                                                Width="{StaticResource MediumIconSize}"
+                                                Height="{StaticResource MediumIconSize}"
+                                                IsVisible="{Binding !IsListening}"
+                                                Kind="KeyboardOutline" />
+                                            <mat:MaterialIcon
+                                                Width="{StaticResource MediumIconSize}"
+                                                Height="{StaticResource MediumIconSize}"
+                                                IsVisible="{Binding IsListening}"
+                                                Kind="Close" />
+                                        </Panel>
+                                    </Button>
+                                    <Button
+                                        Command="{Binding ClearCommand}"
+                                        Focusable="False"
+                                        ToolTip.Tip="Clear key">
                                         <mat:MaterialIcon
                                             Width="{StaticResource MediumIconSize}"
                                             Height="{StaticResource MediumIconSize}"
-                                            IsVisible="{Binding !IsListening}"
-                                            Kind="KeyboardOutline" />
+                                            Kind="KeyboardOffOutline" />
+                                    </Button>
+                                </StackPanel>
+
+                            </Grid>
+
+                            <!-- MIDI, only for the controls which can be triggered by a controller -->
+                            <Grid
+                                ColumnDefinitions="*,Auto"
+                                IsVisible="{Binding IsMidiSupported}">
+
+                                <TextBlock
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    Text="{Binding MidiText}" />
+
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="{StaticResource SpacingMedium}">
+                                    <Button
+                                        Command="{Binding ListenMidiCommand}"
+                                        Focusable="False"
+                                        ToolTip.Tip="Assign MIDI key">
+                                        <Panel>
+                                            <mat:MaterialIcon
+                                                Width="{StaticResource MediumIconSize}"
+                                                Height="{StaticResource MediumIconSize}"
+                                                IsVisible="{Binding !IsListeningMidi}"
+                                                Kind="Piano" />
+                                            <mat:MaterialIcon
+                                                Width="{StaticResource MediumIconSize}"
+                                                Height="{StaticResource MediumIconSize}"
+                                                IsVisible="{Binding IsListeningMidi}"
+                                                Kind="Close" />
+                                        </Panel>
+                                    </Button>
+                                    <Button
+                                        Command="{Binding ClearMidiCommand}"
+                                        Focusable="False"
+                                        ToolTip.Tip="Clear MIDI key">
                                         <mat:MaterialIcon
                                             Width="{StaticResource MediumIconSize}"
                                             Height="{StaticResource MediumIconSize}"
-                                            IsVisible="{Binding IsListening}"
                                             Kind="Close" />
-                                    </Panel>
-                                </Button>
-                                <Button
-                                    Command="{Binding ClearCommand}"
-                                    Focusable="False"
-                                    ToolTip.Tip="Clear key">
-                                    <mat:MaterialIcon
-                                        Width="{StaticResource MediumIconSize}"
-                                        Height="{StaticResource MediumIconSize}"
-                                        Kind="KeyboardOffOutline" />
-                                </Button>
-                            </StackPanel>
-                        </Grid>
+                                    </Button>
+                                </StackPanel>
+
+                            </Grid>
+
+                        </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

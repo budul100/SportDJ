@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
+using System.Xml.Serialization;
 using SportDJ.Commons.Assets;
+using SportDJ.Commons.Models.Records;
 
 namespace SportDJ.Commons.Models.Settings;
 
@@ -47,6 +50,19 @@ public class Options
     [IgnoreDataMember]
     public string KeyCodeVolumeTalk { get; set; } = Defaults.KeyCodeVolumeTalk;
 
+    // The MIDI keys, stored per controller like the keys of players and tabs
+    [Browsable(false)]
+    [IgnoreDataMember]
+    [XmlArray]
+    [XmlArrayItem(ElementName = "Assignment")]
+    public List<ControllerKey> KeysOutputPause { get; set; } = [];
+
+    [Browsable(false)]
+    [IgnoreDataMember]
+    [XmlArray]
+    [XmlArrayItem(ElementName = "Assignment")]
+    public List<ControllerKey> KeysVolumeTalk { get; set; } = [];
+
     [DisplayName("Select next on pause (s)")]
     [Range(Constants.OptionsSelectionMin, Constants.OptionsSelectionMax)]
     public int? SelectNextOnPauseSeconds { get; set; } = Defaults.SelectNextOnPauseSeconds;
@@ -63,4 +79,13 @@ public class Options
     public int TrimVolumePercentage { get; set; } = Defaults.TrimVolumePercentage;
 
     #endregion Public Properties
+
+    #region Public Methods
+
+    // Controls without a MIDI key do not write an empty list
+    public bool ShouldSerializeKeysOutputPause() => KeysOutputPause?.Count > 0;
+
+    public bool ShouldSerializeKeysVolumeTalk() => KeysVolumeTalk?.Count > 0;
+
+    #endregion Public Methods
 }
