@@ -238,6 +238,12 @@ public class GridViewModel
 
         Rows = rowsCount;
         Columns = columnsCount;
+
+        // Only the root knows when the whole tree is updated, players might have moved into other tabs
+        if (parent == default)
+        {
+            eventAggregator?.GetEvent<VisibilityUpdatedEvent>().Publish();
+        }
     }
 
     #endregion Internal Methods

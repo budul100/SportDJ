@@ -26,13 +26,11 @@ public class ControllerViewModel
     private readonly IControllerService? controllerService;
     private readonly IEventAggregator? eventAggregator;
     private readonly IKeyboardService? keyboardService;
-    private readonly Lock lockKeys = new();
     private readonly Lock lockTalk = new();
     private readonly IMixerService? mixerService;
     private readonly IEnumerable<IMonitorService>? monitorServices;
     private readonly IOutputService? outputLiveService;
     private readonly IPanelService? panelService;
-    private readonly HashSet<Key> registeredKeys = [];
 
     private bool isLoweredRequested;
     private bool isSettingsVisible;
@@ -114,26 +112,13 @@ public class ControllerViewModel
 
                 // Without this the key badges stay empty after loading
                 UpdateOptions();
-
-                RegisterKeys();
             },
             threadOption: ThreadOption.UIThread,
             keepSubscriberReferenceAlive: true);
 
         eventAggregator?.GetEvent<SettingsUpdatedEvent<Set>>().Subscribe(
-            action: () =>
-            {
-                UpdateOptions();
-
-                RegisterKeys();
-            },
+            action: UpdateOptions,
             threadOption: ThreadOption.UIThread,
-            keepSubscriberReferenceAlive: true);
-
-        // The controller may be connected, replaced or closed after the keys were registered
-        eventAggregator?.GetEvent<ControllerUpdatedEvent>().Subscribe(
-            action: RegisterKeys,
-            threadOption: ThreadOption.PublisherThread,
             keepSubscriberReferenceAlive: true);
 
         eventAggregator?.GetEvent<MonitorUpdatedEvent>().Subscribe(
@@ -184,6 +169,14 @@ public class ControllerViewModel
 
         eventAggregator?.GetEvent<KeyReleasedEvent>().Subscribe(
             action: OnKeyReleased,
+            keepSubscriberReferenceAlive: true);
+
+        eventAggregator?.GetEvent<MidiKeyPressedEvent>().Subscribe(
+            action: OnMidiKeyPressed,
+            keepSubscriberReferenceAlive: true);
+
+        eventAggregator?.GetEvent<MidiKeyReleasedEvent>().Subscribe(
+            action: OnMidiKeyReleased,
             keepSubscriberReferenceAlive: true);
 
         UpdateControls();
@@ -276,6 +269,36 @@ public class ControllerViewModel
         }
     }
 
+    private void OnMidiKeyPressed(Key key)
+    {
+        if (keyboardService?.IsAny == true
+            || key == default)
+        {
+            return;
+        }
+
+        // The keys are assigned per controller
+        var controllerId = controllerService?.ControllerId;
+
+        if (key == options?.KeysOutputPause.FindKey(controllerId))
+        {
+            outputLiveService?.Pause();
+        }
+        else if (key == options?.KeysVolumeTalk.FindKey(controllerId))
+        {
+            PressTalk();
+        }
+    }
+
+    private void OnMidiKeyReleased(Key key)
+    {
+        if (key != default
+            && key == options?.KeysVolumeTalk.FindKey(controllerService?.ControllerId))
+        {
+            ReleaseTalk();
+        }
+    }
+
     // Lowers at once. Whether it stays lowered is decided on release: a short press switches, a long press holds.
     // Repeated key events while the key is held are ignored.
     private void PressTalk()
@@ -307,57 +330,6 @@ public class ControllerViewModel
         isLoweredRequested = false;
 
         outputLiveService?.Raise();
-    }
-
-    // Registers the MIDI keys of the controls anew, as they are assigned per controller
-    private void RegisterKeys()
-    {
-        if (controllerService == default)
-        {
-            return;
-        }
-
-        lock (lockKeys)
-        {
-            foreach (var registered in registeredKeys)
-            {
-                controllerService.Unregister(registered);
-            }
-
-            registeredKeys.Clear();
-
-            var controllerId = controllerService.ControllerId;
-
-            var keyPause = options?.KeysOutputPause
-                .FindKey(controllerId) ?? default;
-
-            if (keyPause != default
-                && registeredKeys.Add(keyPause))
-            {
-                controllerService.Register(
-                    key: keyPause,
-                    strokeType: StrokeType.Down,
-                    action: () => outputLiveService?.Pause());
-            }
-
-            var keyTalk = options?.KeysVolumeTalk
-                .FindKey(controllerId) ?? default;
-
-            // Like the keyboard key: short press switches, long press holds while pressed
-            if (keyTalk != default
-                && registeredKeys.Add(keyTalk))
-            {
-                controllerService.Register(
-                    key: keyTalk,
-                    strokeType: StrokeType.Down,
-                    action: PressTalk);
-
-                controllerService.Register(
-                    key: keyTalk,
-                    strokeType: StrokeType.Up,
-                    action: ReleaseTalk);
-            }
-        }
     }
 
     // Short press: stays lowered, or is raised if it was lowered before. Long press: raised.

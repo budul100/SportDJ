@@ -34,13 +34,19 @@ public interface IControllerService
     /// </summary>
     void Colorize(Key key, PlayerColorType colorType);
 
-    Task<Key> ListenAsync(CancellationToken cancellationToken);
+    /// <summary>
+    /// Takes back the color of the owner. The key shows the color of another owner or gets dark.
+    /// </summary>
+    void HideColor(object owner);
 
-    void Register(Key key, StrokeType strokeType, Action action);
+    Task<Key> ListenAsync(CancellationToken cancellationToken);
 
     void Set(string? name);
 
-    void Unregister(Key key);
+    /// <summary>
+    /// Lights the key for the owner, which has one key at most. If several owners share a key, the last one wins.
+    /// </summary>
+    void ShowColor(object owner, Key key, PlayerColorType colorType);
 
     void Update();
 

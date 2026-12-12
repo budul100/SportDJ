@@ -44,6 +44,11 @@ public interface IPlayerService
 
     bool IsPlaying { get; }
 
+    /// <summary>
+    /// The tab of the player is shown. Only then the pad shows its color.
+    /// </summary>
+    bool IsVisible { get; set; }
+
     Key Key { get; }
 
     string? KeyCode { get; set; }

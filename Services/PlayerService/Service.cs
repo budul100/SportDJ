@@ -43,6 +43,7 @@ public class Service
     private volatile bool isDisposed;
     private bool isListeningMidi;
     private volatile bool isStackLoading;
+    private bool isVisible;
     private CancellationTokenSource? midiSource;
     private MixerType mixerType;
 
@@ -212,6 +213,21 @@ public class Service
     }
 
     public bool IsPlaying => signalService?.IsPlaying == true;
+
+    public bool IsVisible
+    {
+        get => isVisible;
+
+        set
+        {
+            if (isVisible != value)
+            {
+                isVisible = value;
+
+                ApplyLed();
+            }
+        }
+    }
 
     public Key Key => player?.Key ?? default;
 
@@ -384,17 +400,11 @@ public class Service
             var key = await controllerService.ListenAsync(
                 cancellationToken: source.Token);
 
-            // The old key must not trigger this player anymore
-            ClearLed();
-
-            controllerService.Unregister(player.Key);
-
             player.StoreKey(
                 controllerId: controllerService.ControllerId,
                 key: key);
 
-            // Without this the learned key only works after the next restart (InitializePlayer)
-            RegisterKey();
+            ApplyLed();
 
             settingsService.Save();
         }
@@ -467,13 +477,11 @@ public class Service
 
     public void Unregister()
     {
-        ClearLed();
-
-        controllerService.Unregister(player.Key);
-
         player.StoreKey(
             controllerId: controllerService.ControllerId,
             key: default);
+
+        ApplyLed();
 
         settingsService.Save();
 
@@ -503,12 +511,7 @@ public class Service
 
                 keyListenService?.End(player);
 
-                if (player != default)
-                {
-                    ClearLed();
-
-                    controllerService?.Unregister(player.Key);
-                }
+                controllerService?.HideColor(this);
 
                 tokenSource?.Cancel();
                 tokenSource?.Dispose();
@@ -532,11 +535,22 @@ public class Service
 
     private void ApplyLed()
     {
-        if (player?.Key.Channel > 0)
+        if (isDisposed
+            || player == default)
         {
-            controllerService.Colorize(
+            return;
+        }
+
+        if (isVisible)
+        {
+            controllerService.ShowColor(
+                owner: this,
                 key: player.Key,
                 colorType: player.Color);
+        }
+        else
+        {
+            controllerService.HideColor(this);
         }
     }
 
@@ -549,16 +563,6 @@ public class Service
         catch (ObjectDisposedException)
         {
             // The listener has already finished
-        }
-    }
-
-    private void ClearLed()
-    {
-        if (player?.Key.Channel > 0)
-        {
-            controllerService.Colorize(
-                key: player.Key,
-                colorType: PlayerColorType.None);
         }
     }
 
@@ -584,7 +588,7 @@ public class Service
     {
         ResolveKey();
 
-        RegisterKey();
+        ApplyLed();
 
         var paths = player.Paths
             .Select(settingsService.GetPathFull).ToArray();
@@ -687,7 +691,7 @@ public class Service
         {
             ResolveKey();
 
-            RegisterKey();
+            ApplyLed();
 
             UpdateContent();
         }
@@ -754,22 +758,6 @@ public class Service
         }
 
         UpdateContent();
-    }
-
-    private void RegisterKey()
-    {
-        // Unassigned players carry the default key, which must not be registered
-        if (player.Key == default)
-        {
-            return;
-        }
-
-        controllerService.Register(
-            key: player.Key,
-            strokeType: StrokeType.Down,
-            action: Execute);
-
-        ApplyLed();
     }
 
     // Takes all signals of this player out of their mixers and disposes them

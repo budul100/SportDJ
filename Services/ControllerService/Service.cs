@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -8,6 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
+using Avalonia.Threading;
 using NAudio.Midi;
 using SportDJ.Commons.Enums;
 using SportDJ.Commons.Events;
@@ -38,9 +38,10 @@ public partial class Service
     private readonly IEventAggregator eventAggregator;
     private readonly Task initialUpdate;
 
-    // One action per key and stroke, so a key can do something when it is pressed and when it is released
-    private readonly ConcurrentDictionary<(Key Key, StrokeType Type), Action> keyStrokes = [];
+    // The colors the owners want to show, the latest one at the end
+    private readonly List<(object Owner, Key Key, PlayerColorType ColorType)> ledColors = [];
 
+    private readonly Lock lockLeds = new();
     private readonly IStorageService<Session> sessionService;
 
     private string? activeControllerId;
@@ -129,6 +130,14 @@ public partial class Service
             obj: this);
     }
 
+    public void HideColor(object owner)
+    {
+        ShowColor(
+            owner: owner,
+            key: default,
+            colorType: PlayerColorType.None);
+    }
+
     public async Task<Key> ListenAsync(CancellationToken cancellationToken)
     {
         CloseListener();
@@ -155,11 +164,6 @@ public partial class Service
         }
     }
 
-    public void Register(Key key, StrokeType strokeType, Action action)
-    {
-        keyStrokes[(key, strokeType)] = action;
-    }
-
     public void Set(string? name)
     {
         var controller = default(Controller);
@@ -180,8 +184,11 @@ public partial class Service
         {
             CloseController();
 
-            // The registrations belong to the keys of the previous controller, the owners register anew on the event
-            keyStrokes.Clear();
+            // The colors belong to the keys of the previous controller, the owners show them anew on the event
+            lock (lockLeds)
+            {
+                ledColors.Clear();
+            }
 
             SetController(controller);
 
@@ -198,16 +205,28 @@ public partial class Service
         eventAggregator.GetEvent<ControllerUpdatedEvent>().Publish();
     }
 
-    // Removes the registrations of both strokes
-    public void Unregister(Key key)
+    public void ShowColor(object owner, Key key, PlayerColorType colorType)
     {
-        keyStrokes.TryRemove(
-            key: (key, StrokeType.Down),
-            value: out _);
+        lock (lockLeds)
+        {
+            var previousKey = ledColors
+                .Find(c => c.Owner == owner).Key;
 
-        keyStrokes.TryRemove(
-            key: (key, StrokeType.Up),
-            value: out _);
+            ledColors.RemoveAll(c => c.Owner == owner);
+
+            if (key != default
+                && colorType != PlayerColorType.None)
+            {
+                ledColors.Add((owner, key, colorType));
+            }
+
+            if (previousKey != key)
+            {
+                RefreshColor(previousKey);
+            }
+
+            RefreshColor(key);
+        }
     }
 
     public void Update()
@@ -407,11 +426,10 @@ public partial class Service
                 tcs.TrySetResult(key);
             }
         }
-        else if (keyStrokes.TryGetValue(
-            key: (key, type),
-            value: out var action))
+        else
         {
-            action?.Invoke();
+            // Handled on the UI thread like the keyboard keys, as the receivers depend on what is visible
+            Dispatcher.UIThread.Post(() => PublishKey(key, type));
         }
     }
 
@@ -472,6 +490,26 @@ public partial class Service
 
         // From now on the input hands the messages on itself
         sysexBuffers?.NotifyEventWorking();
+    }
+
+    private void PublishKey(Key key, StrokeType type)
+    {
+        if (type == StrokeType.Down)
+        {
+            eventAggregator?.GetEvent<MidiKeyPressedEvent>().Publish(key);
+        }
+        else
+        {
+            eventAggregator?.GetEvent<MidiKeyReleasedEvent>().Publish(key);
+        }
+    }
+
+    // Without any owner the color is None, so the key gets dark
+    private void RefreshColor(Key key)
+    {
+        Colorize(
+            key: key,
+            colorType: ledColors.FindLast(c => c.Key == key).ColorType);
     }
 
     private void SetController(Controller? controller)

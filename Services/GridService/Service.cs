@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MsBox.Avalonia.Enums;
@@ -36,8 +35,6 @@ public class Service
     private readonly IDispatcherService dispatcherService;
     private readonly IEventAggregator eventAggregator;
     private readonly IKeyboardService keyListenService;
-    private readonly Lock lockKeys = new();
-    private readonly HashSet<Key> registeredKeys = [];
     private readonly IStorageService<Set> settingsService;
 
     private Grid? listeningGrid;
@@ -394,8 +391,6 @@ public class Service
             snapshot.Restore();
         }
 
-        RegisterKeys();
-
         CancelListening();
 
         eventAggregator.GetEvent<GridUpdatedEvent>().Publish();
@@ -425,8 +420,6 @@ public class Service
         Grid.Initialize();
 
         LoadKeys();
-
-        RegisterKeys();
 
         Persist();
 
@@ -502,8 +495,6 @@ public class Service
             Persist();
         }
 
-        RegisterKeys();
-
         foreach (var tab in Grid.GetTabs())
         {
             eventAggregator.GetEvent<TabUpdatedEvent>().Publish(tab);
@@ -535,34 +526,6 @@ public class Service
         }
     }
 
-    // Registers the MIDI keys of all tabs anew, as tabs are added, removed or get another key
-    private void RegisterKeys()
-    {
-        lock (lockKeys)
-        {
-            foreach (var registered in registeredKeys)
-            {
-                controllerService.Unregister(registered);
-            }
-
-            registeredKeys.Clear();
-
-            foreach (var tab in Grid.GetTabs())
-            {
-                if (tab.Key != default
-                    && registeredKeys.Add(tab.Key))
-                {
-                    var current = tab;
-
-                    controllerService.Register(
-                        key: tab.Key,
-                        strokeType: StrokeType.Down,
-                        action: () => eventAggregator.GetEvent<TabKeyPressedEvent>().Publish(current));
-                }
-            }
-        }
-    }
-
     private void SetKey(Grid grid, Key key)
     {
         if (grid != default
@@ -573,8 +536,6 @@ public class Service
                 key: key);
 
             Persist();
-
-            RegisterKeys();
 
             eventAggregator.GetEvent<TabUpdatedEvent>().Publish(grid);
         }

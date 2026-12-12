@@ -89,6 +89,20 @@ public class PlayerViewModel
                 && !IsAnyListening
                 && k == player?.KeyCode));
 
+        // The MIDI key follows the same rules as the keyboard key
+        AddSubscription(eventAggregator?.GetEvent<MidiKeyPressedEvent>().Subscribe(
+            action: _ => ExecuteAvailable(),
+            threadOption: ThreadOption.PublisherThread,
+            keepSubscriberReferenceAlive: true,
+            filter: k => this.parent?.IsVisible == true
+                && !IsAnyListening
+                && k == playerService?.Key));
+
+        AddSubscription(eventAggregator?.GetEvent<VisibilityUpdatedEvent>().Subscribe(
+            action: UpdateVisibility,
+            threadOption: ThreadOption.PublisherThread,
+            keepSubscriberReferenceAlive: true));
+
         AddSubscription(eventAggregator?.GetEvent<PlayerVisibleEvent>().Subscribe(
             action: p => IsSettingsVisible = p == player,
             threadOption: ThreadOption.PublisherThread,
@@ -109,6 +123,8 @@ public class PlayerViewModel
             playerService?.Initialize(
                 player: player);
         }
+
+        UpdateVisibility();
 
         Initialize();
     }
@@ -334,6 +350,14 @@ public class PlayerViewModel
         if (panelService?.IsVisible<IPlayerService>() != true)
         {
             IsSettingsVisible = false;
+        }
+    }
+
+    private void UpdateVisibility()
+    {
+        if (playerService != default)
+        {
+            playerService.IsVisible = parent?.IsVisible == true;
         }
     }
 

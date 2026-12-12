@@ -4,6 +4,7 @@ using System.Linq;
 using SportDJ.Commons.Events;
 using SportDJ.Commons.Events.Aggregation;
 using SportDJ.Commons.Ioc;
+using SportDJ.Commons.Models.Records;
 using SportDJ.Commons.Models.Structure;
 
 namespace SportDJ.Modules.GridModule.ViewModels;
@@ -57,10 +58,11 @@ public class GroupViewModel
             keepSubscriberReferenceAlive: true));
 
         // The MIDI key of a tab selects it as well
-        AddSubscription(eventAggregator?.GetEvent<TabKeyPressedEvent>().Subscribe(
-            action: OnTabKeyPressed,
-            threadOption: ThreadOption.UIThread,
-            keepSubscriberReferenceAlive: true));
+        AddSubscription(eventAggregator?.GetEvent<MidiKeyPressedEvent>().Subscribe(
+            action: OnMidiKeyPressed,
+            threadOption: ThreadOption.PublisherThread,
+            keepSubscriberReferenceAlive: true,
+            filter: _ => IsVisible));
 
         // The new tab is shown, so the user sees what was just created
         AddSubscription(eventAggregator?.GetEvent<TabAddedEvent>().Subscribe(
@@ -97,6 +99,8 @@ public class GroupViewModel
                 {
                     tab.IsSelected = tab == value;
                 }
+
+                eventAggregator?.GetEvent<VisibilityUpdatedEvent>().Publish();
             }
         }
     }
@@ -206,6 +210,17 @@ public class GroupViewModel
         }
     }
 
+    private void OnMidiKeyPressed(Key key)
+    {
+        // While anything waits for a key to be assigned, the key must not select a tab
+        if (!IsAnyListening)
+        {
+            // Without a matching tab the selection stays
+            Selected = Tabs
+                .FirstOrDefault(t => t.Model?.Key == key);
+        }
+    }
+
     private void OnTabAdded(Grid tab)
     {
         var added = Tabs
@@ -214,21 +229,6 @@ public class GroupViewModel
         if (added != default)
         {
             Show(added);
-        }
-    }
-
-    private void OnTabKeyPressed(Grid tab)
-    {
-        if (IsVisible
-            && !IsAnyListening)
-        {
-            var selection = Tabs
-                .FirstOrDefault(t => t.Model == tab);
-
-            if (selection != default)
-            {
-                Selected = selection;
-            }
         }
     }
 
