@@ -35,10 +35,12 @@ internal sealed class StarryPadLedDriver
     private TaskCompletionSource? dumpCompleted;
     private TaskCompletionSource<(int X, int Y)>? handshakeReplied;
     private volatile bool isDisposed;
+    private volatile bool isHandshakeAnswered;
     private bool isUnreachableLogged;
     private long lastActivity;
     private byte[][] received = new byte[StarryPadProtocol.BlockCount][];
     private byte[][]? snapshot;
+    private long sysexCount;
     private Task? worker;
 
     #endregion Private Fields
@@ -108,6 +110,9 @@ internal sealed class StarryPadLedDriver
     public override void OnSysex(byte[] message)
     {
         OnReceived();
+
+        Interlocked.Increment(
+            location: ref sysexCount);
 
         if (StarryPadProtocol.TryParseBlock(
             message: message,
@@ -233,7 +238,8 @@ internal sealed class StarryPadLedDriver
             {
                 isUnreachableLogged = true;
 
-                Log.Warning("The StarryPad does not send its configuration, so its colors are not set.");
+                Log.Warning("The StarryPad does not send its configuration, so its colors are not set "
+                    + $"(handshake answered: {isHandshakeAnswered}, SysEx messages received: {Interlocked.Read(ref sysexCount)}).");
             }
 
             return;
@@ -292,6 +298,8 @@ internal sealed class StarryPadLedDriver
                 timeout: timings.HandshakeTimeout,
                 cancellationToken: cancellationToken);
 
+            isHandshakeAnswered = true;
+
             if (reply != StarryPadProtocol.GetHandshakeReply(a, b))
             {
                 Log.Warning("The StarryPad answered the handshake unexpectedly, the colors are written anyway.");
@@ -299,7 +307,7 @@ internal sealed class StarryPadLedDriver
         }
         catch (TimeoutException)
         {
-            Log.Warning("The StarryPad did not answer the handshake, the colors are written anyway.");
+            Log.Warning("The StarryPad did not answer the handshake.");
         }
         finally
         {
@@ -319,6 +327,9 @@ internal sealed class StarryPadLedDriver
                 creationOptions: TaskCreationOptions.RunContinuationsAsynchronously);
 
             await WaitForQuietAsync(cancellationToken);
+
+            // The device might ignore the request without a handshake before
+            await HandshakeAsync(cancellationToken);
 
             lock (gate)
             {

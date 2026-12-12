@@ -449,6 +449,9 @@ public class SettingsViewModel
 
             RaisePropertyChanged(nameof(Controllers));
         }
+
+        // Rebuilding the list clears the selection, and the controller might have been opened before the list was filled
+        SetController();
     }
 
     private void SetDevice()

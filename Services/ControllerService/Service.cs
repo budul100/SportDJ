@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -20,6 +21,7 @@ using SportDJ.Services.ControllerService.Exceptions;
 using SportDJ.Services.ControllerService.Extensions;
 using SportDJ.Services.ControllerService.Leds;
 using SportDJ.Services.ControllerService.Records;
+using SportDJ.Services.ControllerService.Sysex;
 
 namespace SportDJ.Services.ControllerService;
 
@@ -46,6 +48,7 @@ public partial class Service
     private MidiIn? midiIn;
     private MidiOut? midiOut;
     private IEnumerable<Profile> profiles = [];
+    private SysexInputBuffers? sysexBuffers;
     private byte[]? sysExFinal;
     private byte[]? sysExInit;
 
@@ -307,6 +310,15 @@ public partial class Service
         {
             midiIn?.Stop();
 
+            if (midiIn != default)
+            {
+                midiIn.SysexMessageReceived -= OnSysexReceived;
+            }
+
+            // Before the input is closed, a registered buffer would keep it open
+            sysexBuffers?.Dispose();
+            sysexBuffers = default;
+
             // Before the output is closed, as the driver might still write
             ledDriver?.Dispose();
             ledDriver = default;
@@ -440,6 +452,9 @@ public partial class Service
     private void OnSysexReceived(object? sender, MidiInSysexMessageEventArgs e)
     {
         ledDriver?.OnSysex(e.SysexBytes);
+
+        // From now on the input hands the messages on itself
+        sysexBuffers?.NotifyEventWorking();
     }
 
     private void SetController(Controller? controller)
@@ -455,6 +470,18 @@ public partial class Service
                     sysExInit = profile.InitSysEx?.Parse();
                     sysExFinal = profile.FinalSysEx?.Parse();
                 }
+
+                var output = controller.IndexOut?.ToString(CultureInfo.InvariantCulture);
+
+                var products = Enumerable
+                    .Range(0, MidiOut.NumberOfDevices)
+                    .Select(i => $"{i}: {MidiOut.DeviceInfo(i).ProductName}");
+                var productNames = string.Join(
+                    separator: ", ",
+                    values: products);
+
+                Log.Warning($"MIDI ports: input {controller.IndexIn} '{controller.Name}', output {output ?? "none"}, "
+                    + $"all outputs [{productNames}].");
 
                 midiIn = new MidiIn(controller.IndexIn);
 
@@ -478,6 +505,10 @@ public partial class Service
                 if (ledDriver.ReceivesSysex)
                 {
                     midiIn.SysexMessageReceived += OnSysexReceived;
+
+                    sysexBuffers = SysexInputBuffers.Attach(
+                        midiIn: midiIn,
+                        onMessage: m => ledDriver?.OnSysex(m));
                 }
 
                 midiIn.Start();
