@@ -67,7 +67,7 @@ public class Service
             obj: this);
     }
 
-    public void Initialize(Device device)
+    public void Initialize(Device? device)
     {
         midiIndex = Constants.MidiMixxxOutputDevice.GetMidiOutIndex();
 

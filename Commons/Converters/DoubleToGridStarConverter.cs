@@ -9,7 +9,7 @@ public class DoubleToGridStarConverter
 {
     #region Public Methods
 
-    public override object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public override object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value != default
             && value is double units

@@ -11,7 +11,7 @@ public class DoubleToGridPixelConverter
 {
     #region Public Methods
 
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is double units
             && units >= 0)
@@ -26,7 +26,7 @@ public class DoubleToGridPixelConverter
         }
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is GridLength length
             && length.GridUnitType == GridUnitType.Pixel
