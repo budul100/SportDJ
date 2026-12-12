@@ -43,7 +43,7 @@
 			player, the hit color is the color while the pad is pressed (a pad in the hit color goes dark instead).
 			The device writes its flash for this, so the colors are only written if one really differs.
 		-->
-		<Led driver="StarryPad" hitColor="White" />
+    <Led driver="StarryPad" hitColor="White" />
 		<!--
 			Colors of the pads (value = entry of the palette of the device).
 			The palette has 8 entries: 0 off, 1 red, 2 green, 3 blue, 4 yellow, 5 purple, 6 cyan, 7 white.

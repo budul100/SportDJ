@@ -33,6 +33,7 @@ public partial class Service
     private const int InitialUpdateWaitSeconds = 15;
 
     private static readonly System.Text.RegularExpressions.Regex duplicatePrefix = DuplicatePrefixRegex();
+    private static readonly System.Text.RegularExpressions.Regex secondaryInput = SecondaryInputRegex();
 
     private readonly IEventAggregator eventAggregator;
     private readonly Task initialUpdate;
@@ -258,11 +259,17 @@ public partial class Service
 
     private static int? GetIndexOut(MidiInCapabilities deviceIn)
     {
+        // Windows names the further ports of a device "MIDIIN2 (Name)" and "MIDIOUT2 (Name)"
+        var nameOut = secondaryInput.Replace(
+            input: deviceIn.ProductName,
+            replacement: "MIDIOUT$1 (");
+
         for (var index = 0; index < MidiOut.NumberOfDevices; index++)
         {
             var deviceOut = MidiOut.DeviceInfo(index);
 
-            if (deviceOut.ProductName == deviceIn.ProductName)
+            if (deviceOut.ProductName == deviceIn.ProductName
+                || deviceOut.ProductName == nameOut)
             {
                 return index;
             }
@@ -303,6 +310,9 @@ public partial class Service
             }
         }
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^MIDIIN(\d+) \(")]
+    private static partial System.Text.RegularExpressions.Regex SecondaryInputRegex();
 
     private void CloseController()
     {
@@ -471,17 +481,15 @@ public partial class Service
                     sysExFinal = profile.FinalSysEx?.Parse();
                 }
 
-                var output = controller.IndexOut?.ToString(CultureInfo.InvariantCulture);
-
+                var indexOut = controller.IndexOut?.ToString(CultureInfo.InvariantCulture);
                 var products = Enumerable
                     .Range(0, MidiOut.NumberOfDevices)
                     .Select(i => $"{i}: {MidiOut.DeviceInfo(i).ProductName}");
-                var productNames = string.Join(
-                    separator: ", ",
-                    values: products);
 
-                Log.Warning($"MIDI ports: input {controller.IndexIn} '{controller.Name}', output {output ?? "none"}, "
-                    + $"all outputs [{productNames}].");
+                Log.Warning($"MIDI ports: " +
+                    $"input {controller.IndexIn} '{controller.Name}', " +
+                    $"output {indexOut ?? "none"}, " +
+                    $"all outputs [{string.Join(", ", products)}].");
 
                 midiIn = new MidiIn(controller.IndexIn);
 

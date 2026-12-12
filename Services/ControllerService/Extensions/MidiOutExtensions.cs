@@ -26,7 +26,8 @@ internal static class MidiOutExtensions
             // NAudio channels are 1-based
             var channel = (key.Channel - 1) & 0x0F;
 
-            midiOut.Send(((status | channel) << 16) | (key.Number << 8) | colorValue);
+            // A short message is packed little endian: status byte first, then both data bytes
+            midiOut.Send((status | channel) | ((key.Number & 0x7F) << 8) | ((colorValue & 0x7F) << 16));
         }
     }
 

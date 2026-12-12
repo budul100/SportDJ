@@ -114,7 +114,7 @@ internal sealed class SysexInputBuffers
 
             if (resetResult != WinMm.NoError)
             {
-                Log.Warning($"Resetting MIDI input failed (WinMM error {resetResult}).");
+                Log.Warning($"Resetting SysEx input buffers failed (WinMM error {resetResult}).");
             }
 
             for (var index = 0; index < BufferCount; index++)
@@ -128,7 +128,7 @@ internal sealed class SysexInputBuffers
 
                     if (unprepareResult != WinMm.NoError)
                     {
-                        Log.Warning($"Unpreparing MIDI input header failed (WinMM error {unprepareResult}).");
+                        Log.Warning($"Unpreparing a SysEx buffer failed (WinMM error {unprepareResult}).");
                     }
 
                     Marshal.FreeHGlobal(headers[index]);
@@ -318,13 +318,10 @@ internal sealed class SysexInputBuffers
 
                     if (addBufferResult != WinMm.NoError)
                     {
-                        Log.Warning($"Re-queueing MIDI input SysEx buffer failed (WinMM error {addBufferResult}).");
-                        stales[index] = true;
+                        Log.Warning($"Re-queueing a SysEx buffer failed (WinMM error {addBufferResult}).");
                     }
-                    else
-                    {
-                        stales[index] = false;
-                    }
+
+                    stales[index] = false;
                 }
             }
         }

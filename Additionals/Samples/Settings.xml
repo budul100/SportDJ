@@ -34,7 +34,7 @@
 									<Path>..\..\..\..\..\SportDJ\Start_Damen.m3u</Path>
 								</Paths>
 							</Cell>
-							<Cell xsi:type="Player" Column="0" Row="2" Color="Orange" IsLoop="false" IsOverlay="false" KeyCode="NumPad1" Name="Einlauf" ResetPosition="false">
+							<Cell xsi:type="Player" Column="0" Row="2" Color="Mint" IsLoop="false" IsOverlay="false" KeyCode="NumPad1" Name="Einlauf" ResetPosition="false">
 								<Keys>
 									<Assignment Controller="StarryPad">
 										<Key>
