@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using SportDJ.Commons.Enums;
@@ -19,10 +20,14 @@ public class ControllerViewModel
 {
     #region Private Fields
 
+    // A press of the talk key shorter than this switches the lowered volume, a longer one holds it while pressed
+    private static readonly TimeSpan holdDuration = TimeSpan.FromMilliseconds(400);
+
     private readonly IControllerService? controllerService;
     private readonly IEventAggregator? eventAggregator;
     private readonly IKeyboardService? keyboardService;
     private readonly Lock lockKeys = new();
+    private readonly Lock lockTalk = new();
     private readonly IMixerService? mixerService;
     private readonly IEnumerable<IMonitorService>? monitorServices;
     private readonly IOutputService? outputLiveService;
@@ -31,8 +36,11 @@ public class ControllerViewModel
 
     private bool isLoweredRequested;
     private bool isSettingsVisible;
+    private bool isTalkPressed;
     private bool isVolumePressed;
     private Options? options;
+    private long talkPressedAt;
+    private bool wasLoweredOnTalkPress;
 
     #endregion Private Fields
 
@@ -256,7 +264,7 @@ public class ControllerViewModel
         }
         else if (keyCode == options?.KeyCodeVolumeTalk)
         {
-            LowerOutput();
+            PressTalk();
         }
     }
 
@@ -264,7 +272,33 @@ public class ControllerViewModel
     {
         if (keyCode == options?.KeyCodeVolumeTalk)
         {
-            RaiseOutput();
+            ReleaseTalk();
+        }
+    }
+
+    // Lowers at once. Whether it stays lowered is decided on release: a short press switches, a long press holds.
+    // Repeated key events while the key is held are ignored.
+    private void PressTalk()
+    {
+        bool isLowering;
+
+        lock (lockTalk)
+        {
+            if (isTalkPressed)
+            {
+                return;
+            }
+
+            isTalkPressed = true;
+            wasLoweredOnTalkPress = isLoweredRequested;
+            talkPressedAt = Stopwatch.GetTimestamp();
+
+            isLowering = !isLoweredRequested;
+        }
+
+        if (isLowering)
+        {
+            LowerOutput();
         }
     }
 
@@ -309,20 +343,46 @@ public class ControllerViewModel
             var keyTalk = options?.KeysVolumeTalk
                 .FindKey(controllerId) ?? default;
 
-            // Like the keyboard key: lowered while it is pressed, raised when it is released
+            // Like the keyboard key: short press switches, long press holds while pressed
             if (keyTalk != default
                 && registeredKeys.Add(keyTalk))
             {
                 controllerService.Register(
                     key: keyTalk,
                     strokeType: StrokeType.Down,
-                    action: LowerOutput);
+                    action: PressTalk);
 
                 controllerService.Register(
                     key: keyTalk,
                     strokeType: StrokeType.Up,
-                    action: RaiseOutput);
+                    action: ReleaseTalk);
             }
+        }
+    }
+
+    // Short press: stays lowered, or is raised if it was lowered before. Long press: raised.
+    private void ReleaseTalk()
+    {
+        bool isRaising;
+
+        lock (lockTalk)
+        {
+            if (!isTalkPressed)
+            {
+                return;
+            }
+
+            isTalkPressed = false;
+
+            var isTap = Stopwatch.GetElapsedTime(talkPressedAt) < holdDuration;
+
+            isRaising = wasLoweredOnTalkPress
+                || !isTap;
+        }
+
+        if (isRaising)
+        {
+            RaiseOutput();
         }
     }
 
