@@ -10,8 +10,8 @@ public class UpdateTests
     public void Update_WithoutMidiDevice_ControllersIsNotNull()
     {
         var service = new Services.ControllerService.Service(
-            eventAggregator: default,
-            sessionService: default);
+            eventAggregator: null!,
+            sessionService: null!);
 
         service.Update();
 

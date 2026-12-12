@@ -73,7 +73,7 @@ public class MoveTests
     {
         var context = new ServiceContext(CreateGrid(CreatePlayer("A", 0, 0)));
 
-        context.Service.MoveCell(null, OrientationType.Right);
+        context.Service.MoveCell(null!, OrientationType.Right);
 
         Assert.Equal(0, context.SaveCount);
         Assert.Equal(0, context.UpdateCount);

@@ -19,7 +19,7 @@ public class LoadingTests
 
         var context = new ServiceContext(new Grid { Cells = [cell] });
 
-        Assert.True((context.Grid.Cells.Single() as Group).Grids.Single().Cells.Single() is Player);
+        Assert.True(((Group)context.Grid.Cells.Single()).Grids.Single().Cells.Single() is Player);
     }
 
     [Fact]

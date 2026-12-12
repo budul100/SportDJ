@@ -25,7 +25,7 @@ public abstract class Base
     private readonly Mock<IStorageService<Session>> sessionService = new();
     private readonly Mock<IStorageService<Set>> settingsService = new();
 
-    private Services.TrackService.Service trackService;
+    private Services.TrackService.Service? trackService;
 
     #endregion Private Fields
 

@@ -9,7 +9,7 @@ public class BoolToGridSizeAutoConverter
 {
     #region Public Methods
 
-    public override object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public override object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         // Null or unset values must not throw, they are treated as "hidden"
         var isVisible = value is true;

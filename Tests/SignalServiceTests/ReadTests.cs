@@ -145,7 +145,7 @@ public class ReadTests
             {
                 var stopwatch = Stopwatch.StartNew();
 
-                service.Output.Read(buffer);
+                service.Output!.Read(buffer);
 
                 stopwatch.Stop();
 

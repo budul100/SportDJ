@@ -20,13 +20,13 @@ public abstract class OneWayValueConverter
     /// <param name="parameter">The converter parameter to use.</param>
     /// <param name="culture">The culture to use in the converter.</param>
     /// <returns>The converted value.</returns>
-    public abstract object Convert(object value, Type targetType, object parameter, CultureInfo culture);
+    public abstract object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture);
 
     /// <summary>
     /// Converts a binding value back to its source value. This implementation always throws a NotSupportedException.
     /// </summary>
     /// <exception cref="NotSupportedException" />
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         throw new NotSupportedException(GetType().Name + " can only convert one-way.");
     }

@@ -16,7 +16,7 @@ public abstract class Base
     private readonly Mock<IEventAggregator> eventAggregator = new();
     private readonly Mock<IStorageService<Set>> settingsService = new();
 
-    private Services.TrackService.Service trackService;
+    private Services.TrackService.Service? trackService;
 
     #endregion Private Fields
 

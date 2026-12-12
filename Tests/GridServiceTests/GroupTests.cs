@@ -16,7 +16,7 @@ public class GroupTests
     {
         var context = new ServiceContext(CreateGrid(CreatePlayer("A", 0, 0)));
 
-        await context.Service.GroupAsync(null);
+        await context.Service.GroupAsync(null!);
 
         Assert.Equal(0, context.SaveCount);
     }

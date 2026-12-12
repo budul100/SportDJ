@@ -41,7 +41,7 @@ public class RemoveTests
     {
         var context = new ServiceContext(CreateGrid(CreatePlayer("A", 0, 0)));
 
-        await context.Service.RemoveCellAsync(null);
+        await context.Service.RemoveCellAsync(null!);
 
         Assert.Equal(0, context.SaveCount);
     }

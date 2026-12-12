@@ -9,7 +9,7 @@ public class BoolToFontStyleConverter
 {
     #region Public Methods
 
-    public override object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public override object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         var result = FontStyle.Normal;
 

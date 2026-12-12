@@ -24,10 +24,12 @@ public class SearchTests
 
         var result2 = trackService.Search("3");
 
+        Assert.NotNull(result2);
         Assert.Single(result2);
 
         var result3 = trackService.Search("sample");
 
+        Assert.NotNull(result3);
         Assert.Equal(3, result3.Count());
     }
 

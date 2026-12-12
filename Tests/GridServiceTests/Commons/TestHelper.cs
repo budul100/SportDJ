@@ -109,7 +109,7 @@ internal static class TestHelper
         return grid.Cells.OfType<Player>().Single(p => p.Name == name);
     }
 
-    public static string[] Names(Grid grid)
+    public static string?[] Names(Grid grid)
     {
         return [.. grid.Cells.OfType<Player>().Select(p => p.Name)];
     }
@@ -119,7 +119,7 @@ internal static class TestHelper
         return (cell.Column, cell.Row);
     }
 
-    public static string[] TabNames(Group group)
+    public static string?[] TabNames(Group group)
     {
         return [.. group.Grids.Select(g => g.Name)];
     }
