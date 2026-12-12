@@ -33,4 +33,40 @@
 		<InitSysEx>F0 00 20 29 02 08 0E 01 F7</InitSysEx>
 		<FinalSysEx>F0 00 20 29 02 08 0E 00 F7</FinalSysEx>
 	</Profile>
+	<Profile name="StarryPad">
+		<Match>
+			<ProductNameIncluded>(?i).*(starry|donner).*</ProductNameIncluded>
+		</Match>
+		<!--
+			The StarryPad does not light a pad by a Note On. Its colors are part of the configuration of the device,
+			which is changed by SysEx (see Leds\StarryPadProtocol.cs). The idle color of the pad is the color of the
+			player, the hit color is the color while the pad is pressed (a pad in the hit color goes dark instead).
+			The device writes its flash for this, so the colors are only written if one really differs.
+		-->
+		<Led driver="StarryPad" hitColor="White" />
+		<!--
+			Colors of the pads (value = entry of the palette of the device).
+			The palette has 8 entries: 0 off, 1 red, 2 green, 3 blue, 4 yellow, 5 purple, 6 cyan, 7 white.
+			All other colors are approximations by the nearest entry, so some colors look the same on the device.
+		-->
+		<Colors>
+			<Color name="None" value="0" />
+			<Color name="Red" value="1" />
+			<Color name="Orange" value="4" />
+			<Color name="Yellow" value="4" />
+			<Color name="Green" value="2" />
+			<Color name="Teal" value="6" />
+			<Color name="Blue" value="3" />
+			<Color name="Pink" value="5" />
+			<Color name="Gray" value="7" />
+			<Color name="Purple" value="5" />
+			<Color name="Lime" value="2" />
+			<Color name="Brown" value="1" />
+			<Color name="Cyan" value="6" />
+			<Color name="Indigo" value="3" />
+			<Color name="Coral" value="1" />
+			<Color name="Mint" value="2" />
+			<Color name="White" value="7" />
+		</Colors>
+	</Profile>
 </ControllerProfiles>

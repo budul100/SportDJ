@@ -17,6 +17,12 @@ public record Profile
     [XmlElement(ElementName = "InitSysEx")]
     public string? InitSysEx { get; init; }
 
+    /// <summary>
+    /// How the controller takes its colors. Without it the colors are sent as velocity of a Note On.
+    /// </summary>
+    [XmlElement(ElementName = "Led")]
+    public LedSettings? Led { get; init; }
+
     [XmlElement(ElementName = "Match")]
     public Match? Match { get; init; }
 

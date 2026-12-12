@@ -18,6 +18,7 @@ using SportDJ.Commons.Models.Settings;
 using SportDJ.Services.ControllerService.Assets;
 using SportDJ.Services.ControllerService.Exceptions;
 using SportDJ.Services.ControllerService.Extensions;
+using SportDJ.Services.ControllerService.Leds;
 using SportDJ.Services.ControllerService.Records;
 
 namespace SportDJ.Services.ControllerService;
@@ -37,10 +38,10 @@ public partial class Service
     private readonly IStorageService<Session> sessionService;
 
     private string? activeControllerId;
-    private IReadOnlyDictionary<PlayerColorType, int> colors = new Dictionary<PlayerColorType, int>();
 
     private IEnumerable<Controller> controllers = [];
     private bool isDisposed;
+    private LedDriver? ledDriver;
     private TaskCompletionSource<Key>? listenerTcs;
     private MidiIn? midiIn;
     private MidiOut? midiOut;
@@ -96,48 +97,19 @@ public partial class Service
 
     public void Colorize(Key key, int colorValue)
     {
-        if (midiOut != default)
-        {
-            switch (key.Type)
-            {
-                case KeyType.Note:
-
-                    // Send Note On with velocity = colorValue (often used for LED color)
-                    var noteOnStatus = 0x90 | ((key.Channel - 1) & 0x0F); // Note On status byte (NAudio channels are 1-based)
-                    var noteOnData1 = key.Number;          // Note number
-                    var noteOnData2 = colorValue;          // Velocity/color
-
-                    var noteOnMessage = (noteOnStatus << 16) | (noteOnData1 << 8) | noteOnData2;
-
-                    midiOut.Send(noteOnMessage);
-                    break;
-
-                case KeyType.Control:
-
-                    // Send Control Change with value = colorValue
-                    var ccStatus = 0xB0 | ((key.Channel - 1) & 0x0F); // Control Change status byte (NAudio channels are 1-based)
-                    var ccData1 = key.Number;              // Controller number
-                    var ccData2 = colorValue;              // Value/color
-
-                    var ccMessage = (ccStatus << 16) | (ccData1 << 8) | ccData2;
-
-                    midiOut.Send(ccMessage);
-                    break;
-            }
-        }
+        midiOut?.SendColor(
+            key: key,
+            colorValue: colorValue);
     }
 
     public void Colorize(Key key, PlayerColorType colorType)
     {
         // Controllers without a profile or without this color keep their LEDs untouched
-        if (key.Channel > 0
-            && colors.TryGetValue(
-                key: colorType,
-                value: out var colorValue))
+        if (key.Channel > 0)
         {
-            Colorize(
+            ledDriver?.Colorize(
                 key: key,
-                colorValue: colorValue);
+                colorType: colorType);
         }
     }
 
@@ -335,6 +307,10 @@ public partial class Service
         {
             midiIn?.Stop();
 
+            // Before the output is closed, as the driver might still write
+            ledDriver?.Dispose();
+            ledDriver = default;
+
             if (midiOut != default)
             {
                 if (sysExFinal?.Length > 0)
@@ -349,6 +325,7 @@ public partial class Service
             if (midiIn != default)
             {
                 midiIn.MessageReceived -= OnMessageReceived;
+                midiIn.SysexMessageReceived -= OnSysexReceived;
 
                 midiIn.Dispose();
                 midiIn = default;
@@ -361,7 +338,6 @@ public partial class Service
         finally
         {
             activeControllerId = default;
-            colors = new Dictionary<PlayerColorType, int>();
             sysExInit = default;
             sysExFinal = default;
 
@@ -412,6 +388,9 @@ public partial class Service
 
     private void OnMessageReceived(object? sender, MidiInMessageEventArgs e)
     {
+        // The driver might be replaced meanwhile
+        ledDriver?.OnReceived();
+
         if (e.MidiEvent is MidiEvent midiOnEvent
             && midiOnEvent.CommandCode == MidiCommandCode.NoteOn
             && midiOnEvent is NoteOnEvent noteOnEvent)
@@ -458,6 +437,11 @@ public partial class Service
         }
     }
 
+    private void OnSysexReceived(object? sender, MidiInSysexMessageEventArgs e)
+    {
+        ledDriver?.OnSysex(e.SysexBytes);
+    }
+
     private void SetController(Controller? controller)
     {
         if (controller != default)
@@ -470,17 +454,11 @@ public partial class Service
                 {
                     sysExInit = profile.InitSysEx?.Parse();
                     sysExFinal = profile.FinalSysEx?.Parse();
-
-                    colors = profile.Colors?
-                        .GroupBy(c => c.Name)
-                        .ToDictionary(g => g.Key, g => g.Last().Value) ?? [];
                 }
 
                 midiIn = new MidiIn(controller.IndexIn);
 
                 midiIn.MessageReceived += OnMessageReceived;
-
-                midiIn.Start();
 
                 if (controller.IndexOut.HasValue)
                 {
@@ -491,6 +469,20 @@ public partial class Service
                         midiOut.SendBuffer(sysExInit);
                     }
                 }
+
+                ledDriver = LedDriverFactory.Create(
+                    profile: profile,
+                    midiOut: midiOut);
+
+                // Some controllers keep their colors in a configuration which is read by SysEx
+                if (ledDriver.ReceivesSysex)
+                {
+                    midiIn.SysexMessageReceived += OnSysexReceived;
+                }
+
+                midiIn.Start();
+
+                ledDriver.Start();
 
                 Controller = controller;
 

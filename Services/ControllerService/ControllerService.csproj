@@ -11,6 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="ControllerServiceTests" />
+    <InternalsVisibleTo Include="SportDJ.Tests.ControllerServiceTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="Midi\ControllerProfiles.xml" />
   </ItemGroup>
 

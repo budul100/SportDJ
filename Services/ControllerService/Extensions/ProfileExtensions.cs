@@ -15,7 +15,8 @@ internal static class ProfileExtensions
     {
         var result = profiles
             .Where(p => controller.Name.IsMatchOrEmptyPattern(p?.Match?.ProductNameIncluded)
-                && !controller.Name.IsMatch(p?.Match?.ProductNameExcluded)).FirstOrDefault();
+                && (string.IsNullOrEmpty(p?.Match?.ProductNameExcluded)
+                    || !controller.Name.IsMatch(p.Match.ProductNameExcluded))).FirstOrDefault();
 
         return result;
     }
