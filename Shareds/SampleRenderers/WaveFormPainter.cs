@@ -32,7 +32,9 @@ public class WaveFormPainter
     private static SKBitmap Render(IPeakProvider peakProvider, WaveFormRendererSettings settings)
     {
         if (settings.DecibelScale)
+        {
             peakProvider = new DecibelPeakProvider(peakProvider, 48);
+        }
 
         var b = new SKBitmap(settings.Width, settings.TopHeight + settings.BottomHeight);
 

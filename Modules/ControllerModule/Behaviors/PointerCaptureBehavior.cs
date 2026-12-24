@@ -138,7 +138,10 @@ public class PointerCaptureBehavior
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (AssociatedObject == null) return;
+        if (AssociatedObject == null)
+        {
+            return;
+        }
 
         wasPressed = GetIsPointerPressed(this);
 
@@ -163,7 +166,10 @@ public class PointerCaptureBehavior
 
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (AssociatedObject == null || e.Pointer.Captured != AssociatedObject) return;
+        if (AssociatedObject == null || e.Pointer.Captured != AssociatedObject)
+        {
+            return;
+        }
 
         StopHoldTimer();
 

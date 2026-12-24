@@ -178,7 +178,10 @@ public class StackViewModel
 
     private void UpdateEntries()
     {
-        if (isUpdating) return;
+        if (isUpdating)
+        {
+            return;
+        }
 
         try
         {

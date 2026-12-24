@@ -19,7 +19,11 @@ internal sealed class DecibelPeakProvider(IPeakProvider sourceProvider, double d
     {
         var peak = sourceProvider.GetNextPeak();
         var decibelMax = 20 * Math.Log10(peak.Max);
-        if (decibelMax < 0 - dynamicRange) decibelMax = 0 - dynamicRange;
+        if (decibelMax < 0 - dynamicRange)
+        {
+            decibelMax = 0 - dynamicRange;
+        }
+
         var linear = (float)((dynamicRange + decibelMax) / dynamicRange);
         return new PeakInfo(0 - linear, linear);
     }

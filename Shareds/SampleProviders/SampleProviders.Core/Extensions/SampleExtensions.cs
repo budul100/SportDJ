@@ -273,9 +273,20 @@ public static class SampleExtensions
     /// </summary>
     private static long FindRisingEdgeTransient(float[] samples, long start, long end)
     {
-        if (start < 0) start = 0;
-        if (end > samples.Length) end = samples.Length;
-        if (start >= end) return start;
+        if (start < 0)
+        {
+            start = 0;
+        }
+
+        if (end > samples.Length)
+        {
+            end = samples.Length;
+        }
+
+        if (start >= end)
+        {
+            return start;
+        }
 
         // A. Find the loudest peak
         float maxVol = -1;
@@ -292,7 +303,10 @@ public static class SampleExtensions
         }
 
         // If silent, return start
-        if (maxVol < 0.001f) return start;
+        if (maxVol < 0.001f)
+        {
+            return start;
+        }
 
         // B. Rewind from peak to the nearest Zero-Crossing (Rising Edge: - to +)
         var cursor = peakPos;
