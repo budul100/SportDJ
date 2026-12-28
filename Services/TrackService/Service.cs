@@ -200,7 +200,10 @@ public class Service
                 ? Encoding.UTF8.Preamble.Length
                 : 0;
 
-            return Encoding.Latin1.GetString(bytes, offset, bytes.Length - offset);
+            return Encoding.Latin1.GetString(
+                bytes: bytes,
+                index: offset,
+                count: bytes.Length - offset);
         }
     }
 
