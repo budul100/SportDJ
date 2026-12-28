@@ -195,7 +195,12 @@ public class Service
         }
         catch (DecoderFallbackException)
         {
-            return Encoding.Latin1.GetString(bytes);
+            // Strip the UTF-8 signature even when a later ANSI byte triggers the fallback.
+            var offset = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble)
+                ? Encoding.UTF8.Preamble.Length
+                : 0;
+
+            return Encoding.Latin1.GetString(bytes, offset, bytes.Length - offset);
         }
     }
 
